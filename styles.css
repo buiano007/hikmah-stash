@@ -3836,6 +3836,150 @@ body {
   }
 }
 
+/* ==========================================================================
+   V6 POLISH: COMPACT QUICK SEARCH, ALL/UNREAD/STASHED PILLS & 9:16 SHARE
+   ========================================================================== */
+.feed-mode-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.feed-mode-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.feed-quick-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.status-filter-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  background: rgba(8, 24, 15, 0.58);
+  flex-shrink: 0;
+}
+
+.status-pill {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-light-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.status-pill:hover {
+  color: var(--text-light);
+}
+
+.status-pill.active {
+  background: var(--gold);
+  color: #0D2818;
+  box-shadow: 0 2px 7px rgba(212, 175, 55, 0.28);
+}
+
+.quick-search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.quick-search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-light-muted);
+  pointer-events: none;
+}
+
+.quick-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 26px 0 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(8, 24, 15, 0.65);
+  color: var(--text-light);
+  font-size: 0.76rem;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.quick-search-input::placeholder {
+  color: rgba(185, 203, 191, 0.68);
+}
+
+.quick-search-input:focus {
+  border-color: var(--gold);
+  background: rgba(8, 24, 15, 0.92);
+}
+
+.quick-search-clear {
+  position: absolute;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-light);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 9:16 WhatsApp Status preview frame */
+.share-canvas-frame {
+  max-width: 260px;
+  aspect-ratio: 9 / 16;
+}
+
+@media (max-width: 600px) {
+  .feed-quick-tools {
+    gap: 6px;
+  }
+
+  .status-pill {
+    padding: 0 7px;
+    font-size: 0.68rem;
+  }
+
+  .quick-search-input {
+    height: 28px;
+    font-size: 0.72rem;
+    padding: 0 22px 0 25px;
+  }
+
+  .quick-search-icon {
+    left: 7px;
+  }
+}
+
+
 
 
 

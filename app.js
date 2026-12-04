@@ -27,6 +27,7 @@ const STORAGE_KEYS = {
   AMALS: "hikmah_stash_amals_v1",
   DHIKR: "hikmah_stash_dhikr_v1",
   STORIES_SEEN: "hikmah_stash_stories_seen_v1",
+  READ_CARDS: "hikmah_stash_read_cards_v1",
   PREFS: "hikmah_stash_prefs_v1"
 };
 
@@ -108,6 +109,10 @@ const I18N = {
     menuClassicMode: "Classic Mode",
     menuArabicOn: "Arabic: On",
     menuArabicOff: "Arabic: Off",
+    statusAll: "All",
+    statusUnread: "Unread",
+    statusStashed: "Stashed",
+    quickSearchPlaceholder: "Search EN, SW, source…",
     btnFilters: "Filters",
     modeReels: "Swipe",
     modeList: "List",
@@ -250,7 +255,7 @@ const I18N = {
     noteLastReflected: (dt) => `Last reflected: ${dt}`,
     btnDeleteNote: "Delete Note",
     btnSaveTadabbur: "Save Tadabbur",
-    modalShareEyebrow: "1080 × 1350 Portrait Card",
+    modalShareEyebrow: "1080 × 1920 WhatsApp Status",
     modalShareTitle: "Share Wisdom Card",
     shareIncludeArabic: "Include Arabic text on share card",
     btnShareWhatsApp: "Share Image (WhatsApp)",
@@ -280,7 +285,7 @@ const I18N = {
     toastNoteSaved: "Private Tadabbur note saved",
     toastNoteDeleted: "Tadabbur note removed",
     toastShared: "Shared wisdom card!",
-    toastDownloadedPNG: "Saved 1080×1350 PNG — ready to share on WhatsApp!",
+    toastDownloadedPNG: "Saved 1080×1920 WhatsApp Status PNG!",
     toastBackOnline: "Back online — syncing Hikmah Stash DB",
 
     // Canonical taxonomy display translations
@@ -430,7 +435,7 @@ const I18N = {
     noteLastReflected: (dt) => `Mwisho kutafakariwa: ${dt}`,
     btnDeleteNote: "Futa Dokezo",
     btnSaveTadabbur: "Hifadhi Tadabburi",
-    modalShareEyebrow: "Kadi ya Picha 1080 × 1350",
+    modalShareEyebrow: "WhatsApp Status 1080 × 1920",
     modalShareTitle: "Shiriki Kadi ya Hekima",
     shareIncludeArabic: "Jumuisha matini ya Kiarabu kwenye picha",
     btnShareWhatsApp: "Shiriki Picha (WhatsApp)",
@@ -460,7 +465,7 @@ const I18N = {
     toastNoteSaved: "Dokezo binafsi la Tadabburi limehifadhiwa",
     toastNoteDeleted: "Dokezo la Tadabburi limefutwa",
     toastShared: "Kadi ya hekima imeshirikiwa!",
-    toastDownloadedPNG: "Picha 1080×1350 PNG imepakuliwa — tayari kwa WhatsApp!",
+    toastDownloadedPNG: "Picha 1080×1920 ya WhatsApp Status imepakuliwa!",
     toastBackOnline: "Mtandao umerudi — inasawazisha Hikmah Stash DB",
     btnListen: "🔊 Sikiliza",
     btnLoadingListen: "Inaandaa…",
@@ -478,6 +483,10 @@ const I18N = {
     menuClassicMode: "Hali ya Asili",
     menuArabicOn: "Kiarabu: Washa",
     menuArabicOff: "Kiarabu: Zima",
+    statusAll: "Zote",
+    statusUnread: "Hazijasomwa",
+    statusStashed: "Zilizohifadhiwa",
+    quickSearchPlaceholder: "Tafuta EN, SW, rejea…",
     btnFilters: "Chuja",
     modeReels: "Telezesha",
     modeList: "Orodha",
@@ -579,6 +588,9 @@ const state = {
   amalsByDate: {},          // { "YYYY-MM-DD": ["HIK-001", ...] }
   dhikrByDate: {},          // { "YYYY-MM-DD": { "HIK-001": 12 } }
   storiesSeenByDate: {},    // { "YYYY-MM-DD": ["todays5", ...] }
+  readCardIds: new Set(),   // Persisted read history for Unread-First feed sorting
+  readDwellTimer: null,
+  statusFilter: "all",      // "all" | "unread" | "stashed"
   activeStoryDeck: null,    // { id, title, icon, cards, index }
   quizBank: {},             // { "quiz-0": { question, clue, options, correctIndex, explanation } }
   quizAnswers: {},          // { "quiz-0": chosenIndex }
@@ -877,6 +889,15 @@ function loadPersistedUserState() {
   state.amalsByDate = readJSON(STORAGE_KEYS.AMALS, {});
   state.dhikrByDate = readJSON(STORAGE_KEYS.DHIKR, {});
   state.storiesSeenByDate = readJSON(STORAGE_KEYS.STORIES_SEEN, {});
+  const savedReadIds = readJSON(STORAGE_KEYS.READ_CARDS, []);
+  state.readCardIds = new Set(Array.isArray(savedReadIds) ? savedReadIds : []);
+  // Hydrate read set from existing reflections & amals history so already-completed cards count as read
+  Object.values(state.reflectionsByDate).forEach((arr) => {
+    if (Array.isArray(arr)) arr.forEach((id) => state.readCardIds.add(id));
+  });
+  Object.values(state.amalsByDate).forEach((arr) => {
+    if (Array.isArray(arr)) arr.forEach((id) => state.readCardIds.add(id));
+  });
   const savedPrefs = readJSON(STORAGE_KEYS.PREFS, null);
   if (savedPrefs) {
     state.prefs = { ...state.prefs, ...savedPrefs };
@@ -1135,10 +1156,32 @@ function renderHabitRing() {
   }
 }
 
+function isCardRead(cardId) {
+  return state.readCardIds.has(cardId);
+}
+
+function markCardRead(cardId) {
+  if (!cardId || state.readCardIds.has(cardId)) return;
+  state.readCardIds.add(cardId);
+  writeJSON(STORAGE_KEYS.READ_CARDS, Array.from(state.readCardIds));
+}
+
+function syncReflectButtonsInline(cardId, reflected) {
+  document.querySelectorAll(`.wisdom-card[data-card-id="${CSS.escape(cardId)}"]`).forEach((cardEl) => {
+    cardEl.classList.toggle("reflected-today", reflected);
+    const rBtn = cardEl.querySelector('[data-action="reflect"]');
+    if (rBtn) {
+      rBtn.classList.toggle("active", reflected);
+      rBtn.textContent = reflected ? t("btnReflected") : t("btnReflect");
+    }
+  });
+}
+
 function toggleCardReflected(cardId) {
   const today = todayKey();
   const list = state.reflectionsByDate[today] ? [...state.reflectionsByDate[today]] : [];
   const idx = list.indexOf(cardId);
+  let nowReflected = false;
 
   if (idx >= 0) {
     list.splice(idx, 1);
@@ -1147,8 +1190,10 @@ function toggleCardReflected(cardId) {
     showToast(t("toastRemovedReflection"));
   } else {
     list.push(cardId);
+    nowReflected = true;
     state.reflectionsByDate[today] = list;
     writeJSON(STORAGE_KEYS.REFLECTIONS, state.reflectionsByDate);
+    markCardRead(cardId);
     ensureInSRS(cardId);
     if (list.length === DAILY_GOAL) {
       showToast(t("toastGoalMet"));
@@ -1158,7 +1203,11 @@ function toggleCardReflected(cardId) {
   }
 
   renderHabitRing();
-  renderCurrentView();
+  if (state.activeView === "home" && state.statusFilter !== "unread") {
+    syncReflectButtonsInline(cardId, nowReflected);
+  } else {
+    renderCurrentView();
+  }
 }
 
 function markReflectedSilent(cardId) {
@@ -1169,6 +1218,7 @@ function markReflectedSilent(cardId) {
     state.reflectionsByDate[today] = list;
     writeJSON(STORAGE_KEYS.REFLECTIONS, state.reflectionsByDate);
   }
+  markCardRead(cardId);
   ensureInSRS(cardId);
   renderHabitRing();
 }
@@ -1290,10 +1340,20 @@ function renderFilterPills() {
     datalist.innerHTML = journeys.map((j) => `<option value="${escapeHTML(j)}"></option>`).join("");
   }
 
-  const hasFilters = state.selectedCategory !== "All" || Boolean(state.selectedMood) || state.searchQuery.trim() !== "";
+  const hasFilters =
+    state.selectedCategory !== "All" ||
+    Boolean(state.selectedMood) ||
+    state.searchQuery.trim() !== "" ||
+    state.statusFilter !== "all";
   document.getElementById("btn-reset-filters").classList.toggle("hidden", !hasFilters);
   const activeDot = document.getElementById("filter-active-dot");
   if (activeDot) activeDot.classList.toggle("hidden", !hasFilters);
+
+  document.querySelectorAll("#status-filter-group .status-pill").forEach((pill) => {
+    const active = pill.dataset.statusFilter === state.statusFilter;
+    pill.classList.toggle("active", active);
+    pill.setAttribute("aria-pressed", String(active));
+  });
 }
 
 /* ==================== BARAKAH TIME COUNTER ==================== */
@@ -2234,10 +2294,28 @@ function setFeedMode(mode) {
   renderHomeFeed();
 }
 
+function scheduleReadDwellTimer(cardId) {
+  if (state.readDwellTimer) {
+    clearTimeout(state.readDwellTimer);
+    state.readDwellTimer = null;
+  }
+  if (!cardId || isCardRead(cardId)) return;
+  state.readDwellTimer = setTimeout(() => {
+    state.readDwellTimer = null;
+    if (document.visibilityState === "visible" && state.activeView === "home") {
+      markCardRead(cardId);
+    }
+  }, 3500);
+}
+
 function setupReelObserver() {
   if (state.reelObserver) {
     state.reelObserver.disconnect();
     state.reelObserver = null;
+  }
+  if (state.readDwellTimer) {
+    clearTimeout(state.readDwellTimer);
+    state.readDwellTimer = null;
   }
   if (state.prefs.feedMode !== "reels") return;
 
@@ -2246,7 +2324,10 @@ function setupReelObserver() {
   const slides = Array.from(feed.querySelectorAll(".reel-slide"));
   if (!slides.length) return;
 
-  updateReelCounter(Math.min(state.activeReelIndex, slides.length - 1), slides.length);
+  const initialIdx = Math.min(state.activeReelIndex, slides.length - 1);
+  updateReelCounter(initialIdx, slides.length);
+  const initialCardId = slides[initialIdx]?.dataset?.cardId;
+  if (initialCardId) scheduleReadDwellTimer(initialCardId);
 
   if (typeof IntersectionObserver === "undefined") return;
 
@@ -2259,6 +2340,7 @@ function setupReelObserver() {
           if (idx !== state.activeReelIndex) {
             state.activeReelIndex = idx;
             updateReelCounter(idx, slides.length);
+            scheduleReadDwellTimer(cardId);
             // If user manually swipes while Auto-Play is active, narrate the newly snapped card
             if (state.autoPlay && cardId && state.speakingCardId !== cardId) {
               speakCard(cardId);
@@ -2502,11 +2584,35 @@ function buildDhikrWidgetHTML(card) {
 }
 
 /* ==================== INSTAGRAM-STYLE TOP STORY RINGS & STORY DECK ==================== */
+function prioritizeAdhkarByTime(cards, isMorning) {
+  const morningRe = /\b(morning|fajr|dawn|waking|wake|sunrise|asubuhi|alfajiri|kuamka)\b/i;
+  const eveningRe = /\b(evening|night|sleep|bedtime|bed|maghrib|isha|asr|jioni|usiku|kulala|ngao|shield|kinga|ayat\s+al-?kursi|al-?falaq|al-?nas|mu['’]?awwidhat)\b/i;
+
+  const bucketOf = (card) => {
+    const blob = [
+      card.Title, card.Title_SW, card.Body_Text, card.Body_SW,
+      card.Action_Item, card.Action_SW, card.Source_Ref
+    ].join(" ");
+    const hasMorning = morningRe.test(blob);
+    const hasEvening = eveningRe.test(blob);
+    if (isMorning) {
+      if (hasMorning && !hasEvening) return 0; // Morning-specific adhkar first
+      if ((hasMorning && hasEvening) || (!hasMorning && !hasEvening)) return 1; // General adhkar next
+      return 2; // Evening/sleep-only last
+    }
+    // After Asr/Maghrib (Evening Shield): prioritize evening & sleep adhkar
+    if (hasEvening && !hasMorning) return 0; // Evening/sleep adhkar first
+    if ((hasMorning && hasEvening) || (!hasMorning && !hasEvening)) return 1; // General adhkar next
+    return 2; // Morning-only last
+  };
+
+  return [...cards].sort((a, b) => bucketOf(a) - bucketOf(b));
+}
+
 function getStoryDefinitions() {
   const hour = new Date().getHours();
   const isMorning = hour < 15;
-  const reflectedToday = new Set(state.reflectionsByDate[todayKey()] || []);
-  const unread = state.cards.filter((c) => !reflectedToday.has(c.ID));
+  const unread = state.cards.filter((c) => !isCardRead(c.ID));
   const pool = unread.length >= 5 ? unread : state.cards;
 
   const pickByMatcher = (matcher, limit = 5) => {
@@ -2523,9 +2629,11 @@ function getStoryDefinitions() {
     return copy.slice(0, limit);
   };
 
-  const duaCards = state.cards.filter(
+  // Strictly filter for Daily Duas or Morning & Evening Adhkar — NEVER fall back to general cards
+  const strictDuaCards = state.cards.filter(
     (c) => c.Category === "Daily Duas" || c.Journey === "Morning & Evening Adhkar"
   );
+  const prioritizedDuas = prioritizeAdhkarByTime(strictDuaCards, isMorning);
 
   return [
     {
@@ -2550,7 +2658,7 @@ function getStoryDefinitions() {
       id: isMorning ? "morning-duas" : "evening-duas",
       icon: isMorning ? "🌅" : "🌙",
       title: isMorning ? t("storyMorningDuas") : t("storyEveningDuas"),
-      cards: duaCards
+      cards: prioritizedDuas
     },
     {
       id: "surprise",
@@ -2991,7 +3099,15 @@ function buildCardHTML(card, options = {}) {
 /* ==================== RENDERING: HOME FEED ==================== */
 function getFilteredCards() {
   const q = state.searchQuery.trim().toLowerCase();
-  return state.cards.filter((card) => {
+  const stashedSet = state.statusFilter === "stashed" ? getAllStashedCardIds() : null;
+
+  const filtered = state.cards.filter((card) => {
+    if (state.statusFilter === "unread" && isCardRead(card.ID)) {
+      return false;
+    }
+    if (state.statusFilter === "stashed" && !stashedSet.has(card.ID)) {
+      return false;
+    }
     if (state.selectedCategory !== "All" && card.Category !== state.selectedCategory) {
       return false;
     }
@@ -3002,12 +3118,17 @@ function getFilteredCards() {
       const hay = [
         card.ID, card.Title, card.Title_SW, card.Body_Text, card.Body_SW,
         card.Arabic_Text, card.Source_Ref, card.Action_Item, card.Action_SW,
-        card.Category, tCategory(card.Category), card.Mood_Tag, tMood(card.Mood_Tag), card.Journey
+        card.Category, tCategory(card.Category), card.Mood_Tag, tMood(card.Mood_Tag),
+        card.Journey, tJourney(card.Journey)
       ].join(" ").toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
+
+  // Unread-First sorting: fresh unread cards always surface ahead of previously read cards
+  filtered.sort((a, b) => Number(isCardRead(a.ID)) - Number(isCardRead(b.ID)));
+  return filtered;
 }
 
 function renderHomeFeed() {
@@ -3019,6 +3140,8 @@ function renderHomeFeed() {
   const label = document.getElementById("feed-results-label");
 
   const activeParts = [];
+  if (state.statusFilter === "unread") activeParts.push(t("statusUnread"));
+  else if (state.statusFilter === "stashed") activeParts.push(t("statusStashed"));
   if (state.selectedCategory !== "All") activeParts.push(tCategory(state.selectedCategory));
   if (state.selectedMood) activeParts.push(`${t("moodPrefix")}: ${tMood(state.selectedMood)}`);
   if (state.searchQuery.trim()) activeParts.push(`"${state.searchQuery.trim()}"`);
@@ -3079,19 +3202,34 @@ function renderHomeFeed() {
       state.reelObserver.disconnect();
       state.reelObserver = null;
     }
+    if (state.readDwellTimer) {
+      clearTimeout(state.readDwellTimer);
+      state.readDwellTimer = null;
+    }
     container.innerHTML = feedItems.map((item) =>
       item.type === "quiz" ? buildQuizCardHTML(item.quiz) : buildCardHTML(item.card)
     ).join("");
   }
 }
 
+function syncSearchInputs(val) {
+  const mainInput = document.getElementById("search-input");
+  const mainClear = document.getElementById("search-clear");
+  const quickInput = document.getElementById("quick-search-input");
+  const quickClear = document.getElementById("quick-search-clear");
+  if (mainInput && mainInput.value !== val) mainInput.value = val;
+  if (quickInput && quickInput.value !== val) quickInput.value = val;
+  if (mainClear) mainClear.classList.toggle("hidden", !val);
+  if (quickClear) quickClear.classList.toggle("hidden", !val);
+}
+
 function resetFilters() {
+  state.statusFilter = "all";
   state.selectedCategory = "All";
   state.selectedMood = null;
   state.searchQuery = "";
-  const input = document.getElementById("search-input");
-  if (input) input.value = "";
-  document.getElementById("search-clear").classList.add("hidden");
+  state.activeReelIndex = 0;
+  syncSearchInputs("");
   renderHomeFeed();
 }
 
@@ -3492,7 +3630,7 @@ function openNoteModal(cardId) {
   setTimeout(() => textarea.focus(), 60);
 }
 
-/* ==================== 1-TAP WHATSAPP SHARE IMAGE (1080×1350 CANVAS) ==================== */
+/* ==================== 1-TAP WHATSAPP STATUS SHARE IMAGE (1080×1920 CANVAS) ==================== */
 function wrapCanvasLines(ctx, text, maxWidth) {
   const paragraphs = String(text || "").split(/\n+/);
   const lines = [];
@@ -3535,11 +3673,14 @@ function drawRubElHizb(ctx, cx, cy, size, strokeColor, lineWidth = 2.5) {
   ctx.restore();
 }
 
-async function renderShareCanvas(card, includeArabic) {
-  const canvas = document.getElementById("share-canvas");
-  const ctx = canvas.getContext("2d");
+async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
+  const canvas = targetCanvas || document.getElementById("share-canvas");
+  if (!canvas) return null;
   const W = 1080;
-  const H = 1350;
+  const H = 1920;
+  if (canvas.width !== W) canvas.width = W;
+  if (canvas.height !== H) canvas.height = H;
+  const ctx = canvas.getContext("2d");
 
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
@@ -3552,105 +3693,113 @@ async function renderShareCanvas(card, includeArabic) {
   const displayBody = getCardBody(card);
   const displayAction = getCardAction(card);
   const amalHeading = t("todaysAmalCanvas");
+  const verifiedTag = t("verifiedSourceTag").toUpperCase();
   const footerSubline = t("shareCanvasFooter");
 
-  // 1. Deep Forest Emerald Background
+  // 1. Deep Forest Emerald Vertical Background (1080×1920 WhatsApp Status)
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#123620");
+  bgGrad.addColorStop(0, "#143D24");
   bgGrad.addColorStop(0.5, "#0D2818");
-  bgGrad.addColorStop(1, "#07170E");
+  bgGrad.addColorStop(1, "#06150C");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle geometric lattice in emerald background
+  // Subtle geometric Rub el Hizb lattice in emerald background
   ctx.save();
   ctx.globalAlpha = 0.08;
   for (let x = 60; x < W; x += 120) {
     for (let y = 60; y < H; y += 120) {
-      drawRubElHizb(ctx, x, y, 42, "#D4AF37", 1.4);
+      drawRubElHizb(ctx, x, y, 44, "#D4AF37", 1.5);
     }
   }
   ctx.restore();
 
-  // 2. Outer Gold Manuscript Border + Corner Stars
+  // 2. Outer Gold Manuscript Border + Corner Medallions
   ctx.strokeStyle = "#D4AF37";
-  ctx.lineWidth = 4;
-  drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 30);
+  ctx.lineWidth = 4.5;
+  drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 34);
   ctx.stroke();
 
   ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
-  ctx.lineWidth = 1.8;
-  drawRoundedRect(ctx, 50, 50, W - 100, H - 100, 22);
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 26);
   ctx.stroke();
 
-  const corners = [[76, 76], [W - 76, 76], [76, H - 76], [W - 76, H - 76]];
+  const corners = [[80, 80], [W - 80, 80], [80, H - 80], [W - 80, H - 80]];
   for (const [cx, cy] of corners) {
-    drawRubElHizb(ctx, cx, cy, 24, "#D4AF37", 2.2);
+    drawRubElHizb(ctx, cx, cy, 26, "#D4AF37", 2.4);
   }
 
+  // Subtle Top Crest above Parchment
+  ctx.fillStyle = "rgba(245, 226, 170, 0.9)";
+  ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("✦  HIKMAH STASH  ✦", W / 2, 92);
+
   // 3. Inner Warm Parchment Manuscript Sheet
-  const sheetX = 82;
-  const sheetY = 92;
-  const sheetW = W - 164;
-  const sheetH = H - 240;
+  const sheetX = 76;
+  const sheetY = 132;
+  const sheetW = W - 152;
+  const sheetH = H - 332; // 1588px vertical canvas for generous typography
 
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-  ctx.shadowBlur = 32;
-  ctx.shadowOffsetY = 12;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+  ctx.shadowBlur = 38;
+  ctx.shadowOffsetY = 14;
   ctx.fillStyle = "#FBF8F1";
-  drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 28);
+  drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 32);
   ctx.fill();
   ctx.restore();
 
   ctx.strokeStyle = "#D4AF37";
-  ctx.lineWidth = 2.6;
-  drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 28);
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 32);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.32)";
-  ctx.lineWidth = 1.2;
-  drawRoundedRect(ctx, sheetX + 16, sheetY + 16, sheetW - 32, sheetH - 32, 20);
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.34)";
+  ctx.lineWidth = 1.4;
+  drawRoundedRect(ctx, sheetX + 18, sheetY + 18, sheetW - 36, sheetH - 36, 22);
   ctx.stroke();
 
-  // 4. Category & Mood Pill at Top of Parchment
+  // 4. Category & Mood Pills at Top of Parchment
   const contentX = sheetX + 64;
   const contentW = sheetW - 128;
-  let y = sheetY + 74;
+  let y = sheetY + 86;
 
   const badgeText = displayCategory.toUpperCase();
-  ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
-  const badgeW = Math.min(contentW, ctx.measureText(badgeText).width + 44);
+  ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
+  const badgeW = Math.min(contentW, ctx.measureText(badgeText).width + 48);
   ctx.fillStyle = "#0D2818";
-  drawRoundedRect(ctx, contentX, y - 30, badgeW, 46, 23);
+  drawRoundedRect(ctx, contentX, y - 32, badgeW, 50, 25);
   ctx.fill();
   ctx.fillStyle = "#F5E2AA";
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  ctx.fillText(badgeText, contentX + 22, y - 6, badgeW - 44);
+  ctx.fillText(badgeText, contentX + 24, y - 6, badgeW - 48);
 
   if (displayMood) {
-    const moodW = ctx.measureText(displayMood).width + 38;
+    const moodW = ctx.measureText(displayMood).width + 42;
     const moodX = contentX + badgeW + 14;
     if (moodX + moodW < contentX + contentW) {
       ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
-      drawRoundedRect(ctx, moodX, y - 30, moodW, 46, 23);
+      drawRoundedRect(ctx, moodX, y - 32, moodW, 50, 25);
       ctx.fill();
       ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
       ctx.fillStyle = "#8C6912";
-      ctx.fillText(displayMood, moodX + 19, y - 6);
+      ctx.fillText(displayMood, moodX + 21, y - 6);
     }
   }
 
-  y += 66;
+  y += 74;
 
   // 5. Hook Title (Playfair Display)
   ctx.fillStyle = "#1A241E";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  const titleFontSize = displayTitle.length > 68 ? 42 : 48;
+  const titleFontSize = displayTitle.length > 68 ? 48 : 56;
   ctx.font = `700 ${titleFontSize}px 'Playfair Display', Georgia, serif`;
   const titleLines = wrapCanvasLines(ctx, displayTitle, contentW).slice(0, 3);
   const titleLineH = titleFontSize * 1.24;
@@ -3659,64 +3808,64 @@ async function renderShareCanvas(card, includeArabic) {
     y += titleLineH;
   }
 
-  y += 22;
+  y += 28;
 
-  // Decorative Gold Rule with Star
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.55)";
-  ctx.lineWidth = 2;
+  // Decorative Gold Rule with Rub el Hizb Star
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.58)";
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(contentX, y);
-  ctx.lineTo(contentX + contentW * 0.44, y);
-  ctx.moveTo(contentX + contentW * 0.56, y);
+  ctx.lineTo(contentX + contentW * 0.43, y);
+  ctx.moveTo(contentX + contentW * 0.57, y);
   ctx.lineTo(contentX + contentW, y);
   ctx.stroke();
-  drawRubElHizb(ctx, contentX + contentW / 2, y, 16, "#D4AF37", 2);
+  drawRubElHizb(ctx, contentX + contentW / 2, y, 18, "#D4AF37", 2.2);
 
-  y += 34;
+  y += 42;
 
   // 6. Arabic Text (Amiri RTL — preserved in both EN and SW!)
   const showArabicNow = includeArabic && card.Arabic_Text && card.Arabic_Text.trim();
   if (showArabicNow) {
     ctx.save();
-    ctx.font = "400 42px 'Amiri', serif";
-    const arLines = wrapCanvasLines(ctx, card.Arabic_Text, contentW - 44).slice(0, 3);
-    const arLineH = 68;
-    const arBoxH = arLines.length * arLineH + 34;
+    ctx.font = "400 46px 'Amiri', serif";
+    const arLines = wrapCanvasLines(ctx, card.Arabic_Text, contentW - 56).slice(0, 5);
+    const arLineH = 76;
+    const arBoxH = arLines.length * arLineH + 44;
 
     ctx.fillStyle = "#F4EEE0";
-    drawRoundedRect(ctx, contentX, y, contentW, arBoxH, 18);
+    drawRoundedRect(ctx, contentX, y, contentW, arBoxH, 20);
     ctx.fill();
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.35)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(212, 175, 55, 0.42)";
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
     ctx.fillStyle = "#14271C";
     ctx.textAlign = "right";
     ctx.direction = "rtl";
-    let arY = y + 20;
+    let arY = y + 24;
     for (const line of arLines) {
-      ctx.fillText(line, contentX + contentW - 24, arY);
+      ctx.fillText(line, contentX + contentW - 28, arY);
       arY += arLineH;
     }
     ctx.restore();
-    y += arBoxH + 30;
+    y += arBoxH + 38;
   }
 
-  // Reserve bottom space inside parchment for Source Reference + Today's Amal / Amali ya Leo
-  const amalReserve = 175;
-  const sourceReserve = 66;
-  const maxBodyBottom = sheetY + sheetH - amalReserve - sourceReserve - 24;
-  const availableBodyH = Math.max(160, maxBodyBottom - y);
+  // Reserve bottom space inside parchment for Verified Source badge + Today's Amal box
+  const amalReserve = 210;
+  const sourceReserve = 96;
+  const maxBodyBottom = sheetY + sheetH - amalReserve - sourceReserve - 28;
+  const availableBodyH = Math.max(220, maxBodyBottom - y);
 
-  // 7. Body Text (adaptive sizing so EN and SW both fit crisply without clipping)
-  let bodyFontSize = showArabicNow ? 29 : 33;
+  // 7. Body Text (adaptive sizing so EN and SW both fill 1080×1920 cleanly)
+  let bodyFontSize = showArabicNow ? 34 : 38;
   let bodyLines = [];
-  let bodyLineH = bodyFontSize * 1.5;
+  let bodyLineH = bodyFontSize * 1.54;
 
-  while (bodyFontSize >= 22) {
+  while (bodyFontSize >= 24) {
     ctx.font = `400 ${bodyFontSize}px 'Plus Jakarta Sans', sans-serif`;
     bodyLines = wrapCanvasLines(ctx, displayBody, contentW);
-    bodyLineH = bodyFontSize * 1.5;
+    bodyLineH = bodyFontSize * 1.54;
     if (bodyLines.length * bodyLineH <= availableBodyH) break;
     bodyFontSize -= 2;
   }
@@ -3735,108 +3884,100 @@ async function renderShareCanvas(card, includeArabic) {
     y += bodyLineH;
   }
 
-  // 8. Clean Salaf Verified Source Reference Badge
-  const sourceY = sheetY + sheetH - amalReserve - sourceReserve + 4;
-  ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
+  // 8. Verified Source Badge with Gold Seal Medallion
+  const sourceY = sheetY + sheetH - amalReserve - sourceReserve + 2;
+  ctx.font = "700 25px 'Plus Jakarta Sans', sans-serif";
   const srcText = card.Source_Ref;
-  const srcW = Math.min(contentW, ctx.measureText(srcText).width + 82);
+  const srcTextW = ctx.measureText(srcText).width;
+  ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+  const tagW = ctx.measureText(verifiedTag).width;
+  const srcW = Math.min(contentW, Math.max(srcTextW, tagW) + 108);
+
   ctx.fillStyle = "#F4EEE0";
-  drawRoundedRect(ctx, contentX, sourceY, srcW, 52, 14);
+  drawRoundedRect(ctx, contentX, sourceY, srcW, 74, 16);
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.72)";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.78)";
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  // Verified gold seal medallion with checkmark
-  const sealCx = contentX + 30;
-  const sealCy = sourceY + 26;
-  drawRubElHizb(ctx, sealCx, sealCy, 22, "#D4AF37", 2.5);
+  const sealCx = contentX + 36;
+  const sealCy = sourceY + 37;
+  drawRubElHizb(ctx, sealCx, sealCy, 26, "#D4AF37", 2.8);
   ctx.fillStyle = "#0D2818";
   ctx.beginPath();
-  ctx.arc(sealCx, sealCy, 11, 0, Math.PI * 2);
+  ctx.arc(sealCx, sealCy, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#F5E2AA";
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.8;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(sealCx - 5, sealCy + 0.5);
-  ctx.lineTo(sealCx - 1, sealCy + 4.5);
-  ctx.lineTo(sealCx + 6, sealCy - 4.5);
+  ctx.moveTo(sealCx - 6, sealCy + 0.5);
+  ctx.lineTo(sealCx - 1, sealCy + 5.5);
+  ctx.lineTo(sealCx + 7, sealCy - 5);
   ctx.stroke();
 
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "#8C6912";
+  ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(verifiedTag, contentX + 68, sourceY + 14);
+
   ctx.fillStyle = "#1A241E";
-  ctx.textBaseline = "middle";
-  ctx.fillText(srcText, contentX + 56, sourceY + 27, contentW - 76);
+  ctx.font = "700 25px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(srcText, contentX + 68, sourceY + 34, contentW - 92);
 
   // 9. Highlighted "Today's Amal" / "AMALI YA LEO" Box
-  const amalY = sheetY + sheetH - amalReserve + 4;
-  const amalH = 142;
+  const amalY = sheetY + sheetH - amalReserve + 6;
+  const amalH = 166;
   ctx.fillStyle = "rgba(212, 175, 55, 0.14)";
-  drawRoundedRect(ctx, contentX, amalY, contentW, amalH, 16);
+  drawRoundedRect(ctx, contentX, amalY, contentW, amalH, 18);
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.55)";
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = "rgba(212, 175, 55, 0.58)";
+  ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.fillStyle = "#D4AF37";
-  drawRoundedRect(ctx, contentX, amalY, 8, amalH, 4);
+  drawRoundedRect(ctx, contentX, amalY, 9, amalH, 4.5);
   ctx.fill();
 
   ctx.textBaseline = "top";
   ctx.fillStyle = "#8C6912";
-  ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
-  ctx.fillText(amalHeading, contentX + 26, amalY + 20);
+  ctx.font = "800 21px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(amalHeading, contentX + 28, amalY + 22);
 
   ctx.fillStyle = "#1A241E";
-  ctx.font = "500 23px 'Plus Jakarta Sans', sans-serif";
-  const amalLines = wrapCanvasLines(ctx, displayAction, contentW - 50).slice(0, 3);
-  let ay = amalY + 50;
+  ctx.font = "500 25px 'Plus Jakarta Sans', sans-serif";
+  const amalLines = wrapCanvasLines(ctx, displayAction, contentW - 56).slice(0, 3);
+  let ay = amalY + 56;
   for (const line of amalLines) {
-    ctx.fillText(line, contentX + 26, ay);
-    ay += 30;
+    ctx.fillText(line, contentX + 28, ay);
+    ay += 34;
   }
 
   // 10. Footer Brand Signature ("Hikmah Stash")
-  const footerY = H - 96;
-  drawRubElHizb(ctx, W / 2 - 142, footerY, 22, "#D4AF37", 2.2);
+  const footerY = H - 118;
+  drawRubElHizb(ctx, W / 2 - 156, footerY, 24, "#D4AF37", 2.4);
+  drawRubElHizb(ctx, W / 2 + 156, footerY, 24, "#D4AF37", 2.4);
   ctx.fillStyle = "#FBF8F1";
-  ctx.font = "700 34px 'Playfair Display', Georgia, serif";
+  ctx.font = "700 40px 'Playfair Display', Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Hikmah Stash", W / 2 + 12, footerY - 2);
+  ctx.fillText("Hikmah Stash", W / 2, footerY - 2);
 
-  ctx.fillStyle = "rgba(212, 175, 55, 0.82)";
-  ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
-  ctx.fillText(footerSubline, W / 2, footerY + 34);
+  ctx.fillStyle = "rgba(212, 175, 55, 0.88)";
+  ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(footerSubline, W / 2, footerY + 40);
+
+  return canvas;
 }
 
-async function openShareModal(cardId) {
-  const card = getCardById(cardId);
-  if (!card) return;
-  state.shareModalCardId = cardId;
-
-  const toggleRow = document.getElementById("share-arabic-option");
-  const checkbox = document.getElementById("share-include-arabic");
-  const hasArabic = Boolean(card.Arabic_Text && card.Arabic_Text.trim());
-  toggleRow.classList.toggle("hidden", !hasArabic);
-  checkbox.checked = hasArabic;
-
-  openModal("modal-share");
-  await renderShareCanvas(card, checkbox.checked);
-}
-
-async function exportShareCanvasBlob() {
-  const canvas = document.getElementById("share-canvas");
+function canvasToPngBlob(canvas) {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1.0));
 }
 
-async function triggerShareOrDownload(preferNative) {
-  const card = getCardById(state.shareModalCardId);
-  if (!card) return;
-  const blob = await exportShareCanvasBlob();
-  if (!blob) return;
-
+async function shareOrDownloadCardBlob(card, blob, preferNative = true) {
+  if (!card || !blob) return;
   const langSuffix = getLang() === "sw" ? "-sw" : "";
   const filename = `hikmah-stash-${card.ID.toLowerCase()}${langSuffix}.png`;
   const file = new File([blob], filename, { type: "image/png" });
@@ -3865,6 +4006,45 @@ async function triggerShareOrDownload(preferNative) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
   showToast(t("toastDownloadedPNG"));
+}
+
+async function quickShareCardImage(cardId) {
+  const card = getCardById(cardId);
+  if (!card) return;
+  const offscreen = document.createElement("canvas");
+  offscreen.width = 1080;
+  offscreen.height = 1920;
+  const includeArabic = Boolean(card.Arabic_Text && card.Arabic_Text.trim());
+  await renderShareCanvas(card, includeArabic, offscreen);
+  const blob = await canvasToPngBlob(offscreen);
+  await shareOrDownloadCardBlob(card, blob, true);
+}
+
+async function openShareModal(cardId) {
+  const card = getCardById(cardId);
+  if (!card) return;
+  state.shareModalCardId = cardId;
+
+  const toggleRow = document.getElementById("share-arabic-option");
+  const checkbox = document.getElementById("share-include-arabic");
+  const hasArabic = Boolean(card.Arabic_Text && card.Arabic_Text.trim());
+  toggleRow.classList.toggle("hidden", !hasArabic);
+  checkbox.checked = hasArabic;
+
+  openModal("modal-share");
+  await renderShareCanvas(card, checkbox.checked);
+}
+
+async function exportShareCanvasBlob() {
+  const canvas = document.getElementById("share-canvas");
+  return canvasToPngBlob(canvas);
+}
+
+async function triggerShareOrDownload(preferNative) {
+  const card = getCardById(state.shareModalCardId);
+  if (!card) return;
+  const blob = await exportShareCanvasBlob();
+  await shareOrDownloadCardBlob(card, blob, preferNative);
 }
 
 /* ==================== EVENT WIRING ==================== */
@@ -4010,20 +4190,34 @@ function bindEvents() {
     });
   });
 
-  // Search Input
+  // Status Filter Pills (All / Unread / Stashed)
+  document.getElementById("status-filter-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-status-filter]");
+    if (!btn) return;
+    const nextStatus = btn.dataset.statusFilter;
+    if (state.statusFilter === nextStatus) return;
+    state.statusFilter = nextStatus;
+    state.activeReelIndex = 0;
+    renderHomeFeed();
+  });
+
+  // Search Inputs (Compact Quick Search Bar + Collapsible Drawer Search)
+  const handleSearchUpdate = (val) => {
+    state.searchQuery = val;
+    state.activeReelIndex = 0;
+    syncSearchInputs(val);
+    renderHomeFeed();
+  };
+
   const searchInput = document.getElementById("search-input");
   const searchClear = document.getElementById("search-clear");
-  searchInput.addEventListener("input", () => {
-    state.searchQuery = searchInput.value;
-    searchClear.classList.toggle("hidden", !state.searchQuery);
-    renderHomeFeed();
-  });
-  searchClear.addEventListener("click", () => {
-    state.searchQuery = "";
-    searchInput.value = "";
-    searchClear.classList.add("hidden");
-    renderHomeFeed();
-  });
+  const quickSearchInput = document.getElementById("quick-search-input");
+  const quickSearchClear = document.getElementById("quick-search-clear");
+
+  searchInput?.addEventListener("input", () => handleSearchUpdate(searchInput.value));
+  searchClear?.addEventListener("click", () => handleSearchUpdate(""));
+  quickSearchInput?.addEventListener("input", () => handleSearchUpdate(quickSearchInput.value));
+  quickSearchClear?.addEventListener("click", () => handleSearchUpdate(""));
   document.getElementById("btn-reset-filters").addEventListener("click", resetFilters);
 
   // Category & Mood Pill Delegation
@@ -4120,7 +4314,7 @@ function bindEvents() {
       else if (action === "reflect") toggleCardReflected(cardId);
       else if (action === "stash") openStashModal(cardId);
       else if (action === "note") openNoteModal(cardId);
-      else if (action === "share") openShareModal(cardId);
+      else if (action === "share") quickShareCardImage(cardId);
     }
   };
 
