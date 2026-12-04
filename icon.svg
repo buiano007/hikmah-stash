@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#133822"/>
+      <stop offset="100%" stop-color="#081A10"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0D47A"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A68220"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded Manuscript Tile -->
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Outer Gold Frame -->
+  <rect x="28" y="28" width="456" height="456" rx="84" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.55"/>
+  <rect x="44" y="44" width="424" height="424" rx="70" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity="0.35"/>
+
+  <!-- Islamic 8-Point Rub el Hizb Geometric Star -->
+  <g transform="translate(256, 256)">
+    <!-- Outer rotated squares -->
+    <rect x="-126" y="-126" width="252" height="252" rx="14" fill="none" stroke="url(#gold)" stroke-width="9"/>
+    <rect x="-126" y="-126" width="252" height="252" rx="14" fill="none" stroke="url(#gold)" stroke-width="9" transform="rotate(45)"/>
+
+    <!-- Inner rotated squares -->
+    <rect x="-92" y="-92" width="184" height="184" rx="10" fill="#0D2818" stroke="url(#gold)" stroke-width="3.5" opacity="0.95"/>
+    <rect x="-92" y="-92" width="184" height="184" rx="10" fill="#0D2818" stroke="url(#gold)" stroke-width="3.5" opacity="0.95" transform="rotate(45)"/>
+
+    <!-- Inner Parchment Medallion -->
+    <circle cx="0" cy="0" r="68" fill="#FBF8F1" stroke="url(#gold)" stroke-width="4.5"/>
+
+    <!-- Open Manuscript Book / Lantern Nib Motif inside Medallion -->
+    <path d="M-34,16 C-22,6 -8,6 0,14 C8,6 22,6 34,16 L34,-18 C22,-26 8,-26 0,-16 C-8,-26 -22,-26 -34,-18 Z" fill="none" stroke="#0D2818" stroke-width="4.5" stroke-linejoin="round"/>
+    <line x1="0" y1="-16" x2="0" y2="14" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Radiant Spark above the book -->
+    <path d="M0,-44 L4,-32 L16,-28 L4,-24 L0,-12 L-4,-24 L-16,-28 L-4,-32 Z" fill="url(#gold)" transform="translate(0, -8) scale(0.8)"/>
+
+    <!-- 8 Cardinal Gold Dots -->
+    <circle cx="0" cy="-152" r="5" fill="#F0D47A"/>
+    <circle cx="0" cy="152" r="5" fill="#F0D47A"/>
+    <circle cx="-152" cy="0" r="5" fill="#F0D47A"/>
+    <circle cx="152" cy="0" r="5" fill="#F0D47A"/>
+    <circle cx="107" cy="-107" r="4" fill="#D4AF37"/>
+    <circle cx="-107" cy="-107" r="4" fill="#D4AF37"/>
+    <circle cx="107" cy="107" r="4" fill="#D4AF37"/>
+    <circle cx="-107" cy="107" r="4" fill="#D4AF37"/>
+  </g>
+</svg>

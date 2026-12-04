@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="manuscript">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D2818" />
+  <meta name="description" content="Hikmah Stash — Offline-first Islamic microlearning PWA for vertical swipe reflections, audio narration, guided journeys, personal tadabbur, and shareable cards." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hikmah Stash" />
+
+  <title>Hikmah Stash — Daily Islamic Wisdom</title>
+
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Google Fonts: Amiri (Arabic), Playfair Display (Titles), Plus Jakarta Sans (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle Geometric Manuscript Watermark Layer -->
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Hikmah Stash Home">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30">
+            <rect x="7" y="7" width="26" height="26" rx="3" fill="none" stroke="#D4AF37" stroke-width="2" />
+            <rect x="7" y="7" width="26" height="26" rx="3" fill="none" stroke="#D4AF37" stroke-width="2" transform="rotate(45 20 20)" />
+            <circle cx="20" cy="20" r="6" fill="#D4AF37" opacity="0.9" />
+            <circle cx="20" cy="20" r="2.6" fill="#0D2818" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Hikmah Stash</h1>
+          <button type="button" id="sync-status-btn" class="sync-pill" title="Click to sync with live Hikmah Stash DB">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-label">Connecting…</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Consecutive-Day Amal Streak & Daily Amals Badge -->
+        <button type="button" id="header-streak-pill" class="header-streak-pill" title="Amal Streak & Amals Completed Today">
+          <span class="streak-flame" aria-hidden="true">🔥</span>
+          <span id="header-streak-days">0d</span>
+          <span class="streak-sep" aria-hidden="true">·</span>
+          <span id="header-amals-today">✓0</span>
+        </button>
+
+        <!-- Barakah Time Reclaimed Counter -->
+        <button type="button" id="barakah-time-pill" class="barakah-pill" title="Barakah Time spent reading & listening today">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="barakah-value" id="barakah-time-value">0m</span>
+          <span class="barakah-label" data-i18n="barakahShort">Barakah</span>
+        </button>
+
+        <!-- Hands-Free Audio Auto-Play Toggle -->
+        <button type="button" id="btn-toggle-autoplay" class="autoplay-btn" aria-pressed="false" title="Hands-free audio narration auto-play">
+          <svg class="autoplay-icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          <span class="autoplay-bars hidden" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="autoplay-label" data-i18n="btnAutoPlay">Auto-Play</span>
+        </button>
+
+        <!-- Compact Voice Selector Dropdown -->
+        <label class="voice-picker-wrap" title="Choose narration voice">
+          <svg class="voice-picker-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <select id="voice-select" class="voice-select" aria-label="Narration voice selector"></select>
+        </label>
+
+        <!-- EN | SW Language Toggle -->
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider" aria-hidden="true">|</span>
+          <button type="button" class="lang-btn" data-lang="sw" aria-pressed="false">SW</button>
+        </div>
+
+        <!-- Night Reading Mode Toggle -->
+        <button type="button" id="btn-toggle-theme" class="icon-btn" title="Toggle Night Reading mode" aria-label="Toggle Night Reading mode">
+          <svg id="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <!-- Quick-Add Card Button -->
+        <button type="button" id="btn-open-add" class="btn-add-gold" aria-label="Add new wisdom card">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span class="btn-add-text" data-i18n="btnAdd">Add</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="app-main" id="app-main">
+    <!-- ==================== VIEW 1: HOME FEED ==================== -->
+    <section id="view-home" class="view-section active" aria-label="Home Feed">
+      <!-- Instagram-Style Top Story Rings -->
+      <div class="story-rings-bar" id="story-rings-bar" role="region" aria-label="Daily Hikmah Stories"></div>
+
+      <!-- Compact Top Control Strip (Visible in Reels Mode & List Mode) -->
+      <div class="feed-mode-bar" id="feed-mode-bar">
+        <div class="feed-mode-left">
+          <span class="mini-hijri-pill" id="mini-hijri-date"></span>
+          <span class="mini-ring-pill" id="mini-habit-pill" title="Today's 5 Reflections">✦ 0/5</span>
+          <button type="button" id="btn-toggle-filters-drawer" class="mini-filter-toggle" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+            </svg>
+            <span data-i18n="btnFilters">Filters</span>
+            <span class="filter-active-dot hidden" id="filter-active-dot"></span>
+          </button>
+        </div>
+
+        <div class="feed-mode-right">
+          <span class="reel-counter-pill" id="reel-counter-pill">1 / 10</span>
+          <button type="button" id="btn-toggle-arabic" class="mini-arabic-btn" title="Toggle Arabic text on cards" aria-pressed="true">
+            <span class="arabic-toggle-glyph">ع</span>
+          </button>
+          <!-- Swipe (Reels) | List View Toggle -->
+          <div class="view-mode-toggle" id="view-mode-toggle" role="group" aria-label="Feed layout mode">
+            <button type="button" class="view-mode-btn active" data-feed-mode="reels" aria-pressed="true" title="Vertical Swipe Reels Mode">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="3" width="12" height="18" rx="2.5"/>
+              </svg>
+              <span data-i18n="modeReels">Swipe</span>
+            </button>
+            <button type="button" class="view-mode-btn" data-feed-mode="list" aria-pressed="false" title="Standard List View">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+              </svg>
+              <span data-i18n="modeList">List</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Habit Ring & Hijri Header Card (Shown in List View & expandable Filters Drawer in Reels Mode) -->
+      <div class="home-chrome-collapsible" id="home-chrome">
+        <div class="hero-panel">
+          <div class="hero-left">
+            <div class="hijri-row">
+              <span class="hijri-badge" id="hijri-date">Loading Hijri date…</span>
+              <span class="jumuah-badge hidden" id="jumuah-badge" data-i18n="jumuahBadge">✦ Jumu'ah Mubarak</span>
+            </div>
+            <p class="gregorian-date" id="gregorian-date"></p>
+            <p class="hero-subtitle" id="hero-subtitle" data-i18n="heroSubtitle">Pause for five quiet reflections today and carry one amal into your day.</p>
+            <div class="jumuah-banner hidden" id="jumuah-banner"></div>
+            <div class="streak-strip">
+              <span class="streak-chip" id="streak-chip">✦ 0 Day Streak</span>
+              <span class="streak-chip subtle" id="total-cards-chip">0 Wisdom Cards</span>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <div class="habit-ring-wrap" id="habit-ring-wrap" title="Today's 5 Reflections Progress">
+              <svg class="habit-ring-svg" viewBox="0 0 116 116" width="112" height="112">
+                <circle class="ring-track" cx="58" cy="58" r="48" />
+                <circle class="ring-progress" id="habit-ring-progress" cx="58" cy="58" r="48" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+              </svg>
+              <div class="habit-ring-center">
+                <span class="habit-count" id="habit-count">0/5</span>
+                <span class="habit-label" data-i18n="ringLabel">Reflections</span>
+              </div>
+            </div>
+            <span class="habit-caption" id="habit-caption">Today's 5 Reflections</span>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="filters-panel">
+          <div class="search-row">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="search" id="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search titles, sources, Quran, Hadith, or reflections…" autocomplete="off" />
+              <button type="button" id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
+            </div>
+            <button type="button" id="btn-reset-filters" class="btn-reset-filters hidden" data-i18n="btnReset">Reset</button>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-group-label" data-i18n="labelCategories">Categories</span>
+            <div class="pill-strip" id="category-pills" role="tablist" aria-label="Filter by category"></div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-group-label mood-label" data-i18n="labelMoodSOS">Mood SOS</span>
+            <div class="pill-strip" id="mood-pills" role="tablist" aria-label="Filter by mood"></div>
+          </div>
+        </div>
+
+        <!-- Feed Status / Count -->
+        <div class="feed-meta-row">
+          <span id="feed-results-label" class="feed-results-label">Showing wisdom cards</span>
+          <button type="button" id="btn-close-filters-drawer" class="btn-close-drawer hidden" data-i18n="btnDone">Done</button>
+        </div>
+      </div>
+
+      <!-- Wisdom Cards Feed (Full-Screen Vertical Snap in Reels Mode, Stacked List in List Mode) -->
+      <div id="feed-container" class="cards-feed reels-feed"></div>
+
+      <!-- Subtle Desktop/Mobile Reels Navigation Arrows (shown in Reels Mode) -->
+      <div class="reels-nav-fab" id="reels-nav-fab" aria-label="Card navigation">
+        <button type="button" id="btn-reel-prev" class="reel-fab-btn" title="Previous card (↑)" aria-label="Previous card">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+        <button type="button" id="btn-reel-next" class="reel-fab-btn" title="Next card (↓)" aria-label="Next card">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: GUIDED JOURNEYS ==================== -->
+    <section id="view-journeys" class="view-section hidden" aria-label="Guided Journeys">
+      <div id="journeys-overview">
+        <div class="section-intro">
+          <span class="section-eyebrow" data-i18n="journeysEyebrow">Structured Microlearning</span>
+          <h2 class="section-title" data-i18n="journeysTitle">Guided Journeys</h2>
+          <p class="section-desc" data-i18n="journeysDesc">Walk day-by-day through themed reflections from the Qur'an and Seerah, tracking your spiritual progress step by step.</p>
+        </div>
+        <div id="journeys-grid" class="journeys-grid"></div>
+      </div>
+
+      <!-- Focused Journey Reader -->
+      <div id="journey-detail" class="hidden">
+        <div class="journey-detail-top">
+          <button type="button" id="btn-back-journeys" class="btn-back">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span data-i18n="btnAllJourneys">All Journeys</span>
+          </button>
+          <span class="journey-progress-pill" id="journey-detail-progress">0 / 0 Days</span>
+        </div>
+
+        <div class="journey-reader-header">
+          <h2 id="journey-detail-title" class="journey-detail-title"></h2>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="journey-detail-bar"></div>
+          </div>
+          <div class="day-stepper" id="journey-day-stepper"></div>
+        </div>
+
+        <div id="journey-card-slot" class="journey-card-slot"></div>
+
+        <div class="journey-reader-footer">
+          <button type="button" id="btn-journey-prev" class="btn-outline-gold" data-i18n="btnPrevDay">← Previous Day</button>
+          <button type="button" id="btn-journey-complete" class="btn-solid-gold">Complete Day &amp; Continue →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MY STASHES & MURAQABAH ==================== -->
+    <section id="view-stashes" class="view-section hidden" aria-label="My Stashes and Muraqabah Review">
+      <!-- Spaced-Repetition "Revisit & Reflect" Panel -->
+      <div class="muraqabah-panel" id="muraqabah-panel">
+        <div class="muraqabah-header">
+          <div>
+            <span class="muraqabah-eyebrow" data-i18n="muraqabahEyebrow">✦ Muraqabah Spaced-Repetition</span>
+            <h2 class="muraqabah-title" data-i18n="muraqabahTitle">Revisit &amp; Reflect</h2>
+          </div>
+          <span class="muraqabah-interval" id="muraqabah-interval">Daily Recall</span>
+        </div>
+        <div id="muraqabah-card-body" class="muraqabah-body"></div>
+        <div class="muraqabah-actions">
+          <button type="button" id="btn-muraqabah-done" class="btn-solid-gold" data-i18n="btnMarkRevisited">✓ Mark Revisited</button>
+          <button type="button" id="btn-muraqabah-note" class="btn-outline-gold" data-i18n="btnTadabburNote">✎ Tadabbur Note</button>
+          <button type="button" id="btn-muraqabah-next" class="btn-ghost-light" data-i18n="btnNextCard">Next Card →</button>
+        </div>
+      </div>
+
+      <!-- Custom Stash Folders Bar -->
+      <div class="stashes-toolbar">
+        <div class="stashes-header-row">
+          <h3 class="stashes-heading" data-i18n="myStashesHeading">My Stashes</h3>
+          <button type="button" id="btn-new-stash-folder" class="btn-new-folder" data-i18n="btnNewStash">+ New Stash</button>
+        </div>
+        <div class="pill-strip" id="stash-folder-pills"></div>
+      </div>
+
+      <!-- Stashed Cards & Tadabbur Notes List -->
+      <div id="stashes-container" class="cards-feed"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button type="button" class="nav-tab active" data-view="home" aria-current="page">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/>
+      </svg>
+      <span data-i18n="navHome">Home Feed</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="journeys">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+      </svg>
+      <span data-i18n="navJourneys">Journeys</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="stashes">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span data-i18n="navStashes">My Stashes</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: QUICK-ADD WISDOM CARD ==================== -->
+  <div id="modal-add" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="modalAddEyebrow">Quick-Add Creator</span>
+          <h3 id="modal-add-title" class="modal-title" data-i18n="modalAddTitle">New Wisdom Card</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-add" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="form-add-card" class="modal-form">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="add-category" data-i18n="fieldCategory">Category *</label>
+            <select id="add-category" required>
+              <option value="Seerah">Seerah</option>
+              <option value="Quran Reflections">Quran Reflections</option>
+              <option value="Sahaba Stories">Sahaba Stories</option>
+              <option value="Tazkiyah">Tazkiyah</option>
+              <option value="Prophetic Character">Prophetic Character</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="add-mood" data-i18n="fieldMood">Mood SOS Tag *</label>
+            <select id="add-mood" required>
+              <option value="Facing Hardship">Facing Hardship</option>
+              <option value="Need Gratitude">Need Gratitude</option>
+              <option value="Seeking Focus">Seeking Focus</option>
+              <option value="Family & Marriage">Family &amp; Marriage</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="add-journey" data-i18n="fieldJourney">Guided Journey (optional)</label>
+          <input type="text" id="add-journey" list="existing-journeys-list" data-i18n-placeholder="phJourney" placeholder="e.g., Prophetic Emotional Intelligence" />
+          <datalist id="existing-journeys-list"></datalist>
+        </div>
+
+        <div class="form-field">
+          <label for="add-title" data-i18n="fieldTitle">Hook Title *</label>
+          <input type="text" id="add-title" required data-i18n-placeholder="phTitle" placeholder="A compelling headline for this wisdom card…" />
+        </div>
+
+        <div class="form-field">
+          <label for="add-arabic" data-i18n="fieldArabic">Arabic Text (optional)</label>
+          <textarea id="add-arabic" rows="2" dir="rtl" class="arabic-input" placeholder="آية قرآنية أو حديث شريف…"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="add-body" data-i18n="fieldBody">Insightful Story / Reflection (3–4 sentences) *</label>
+          <textarea id="add-body" rows="4" required data-i18n-placeholder="phBody" placeholder="Share the reflection, context, and heart-level takeaway…"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="add-source" data-i18n="fieldSource">Exact Source Reference *</label>
+          <input type="text" id="add-source" required data-i18n-placeholder="phSource" placeholder="e.g., Sahih al-Bukhari 6114 or Surah Yusuf 12:86" />
+        </div>
+
+        <div class="form-field">
+          <label for="add-action" data-i18n="fieldAction">Today's Amal (Actionable Prompt) *</label>
+          <textarea id="add-action" rows="2" required data-i18n-placeholder="phAction" placeholder="One concrete, practical step to practice this wisdom today…"></textarea>
+        </div>
+
+        <!-- Optional Swahili Translation Fields -->
+        <details class="sw-optional-details">
+          <summary data-i18n="swOptionalSummary">+ Optional Swahili Translation (Title_SW, Body_SW, Action_SW)</summary>
+          <div class="sw-optional-fields">
+            <div class="form-field">
+              <label for="add-title-sw" data-i18n="fieldTitleSW">Swahili Title (Title_SW)</label>
+              <input type="text" id="add-title-sw" placeholder="Kichwa cha habari kwa Kiswahili…" />
+            </div>
+            <div class="form-field">
+              <label for="add-body-sw" data-i18n="fieldBodySW">Swahili Reflection (Body_SW)</label>
+              <textarea id="add-body-sw" rows="3" placeholder="Tafakuri kwa Kiswahili…"></textarea>
+            </div>
+            <div class="form-field">
+              <label for="add-action-sw" data-i18n="fieldActionSW">Swahili Today's Amal (Action_SW)</label>
+              <textarea id="add-action-sw" rows="2" placeholder="Amali ya leo kwa Kiswahili…"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" data-close-modal="modal-add" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn-submit-gold" id="btn-submit-card" data-i18n="btnSaveSync">Save &amp; Sync Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: SAVE TO STASH FOLDERS ==================== -->
+  <div id="modal-stash" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-stash-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="modalStashEyebrow">Organize Wisdom</span>
+          <h3 id="modal-stash-title" class="modal-title" data-i18n="modalStashTitle">Save to Stash</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-stash" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body-pad">
+        <p id="stash-modal-card-title" class="modal-card-preview"></p>
+        <div id="stash-folder-checklist" class="stash-checklist"></div>
+        <form id="form-inline-stash" class="inline-create-stash">
+          <input type="text" id="inline-stash-name" data-i18n-placeholder="phNewStash" placeholder="Create new Stash folder…" maxlength="36" />
+          <button type="submit" class="btn-solid-gold-sm" data-i18n="btnCreate">Create</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-submit-gold" data-close-modal="modal-stash" data-i18n="btnDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: PRIVATE TADABBUR NOTE ==================== -->
+  <div id="modal-note" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-note-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="modalNoteEyebrow">Private Reflection</span>
+          <h3 id="modal-note-title" class="modal-title" data-i18n="modalNoteTitle">Tadabbur Note</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-note" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="form-tadabbur-note" class="modal-form">
+        <p id="note-modal-card-title" class="modal-card-preview"></p>
+        <div class="form-field">
+          <label for="tadabbur-textarea" data-i18n="fieldTadabbur">Your Private Reflection (stored only on this device)</label>
+          <textarea id="tadabbur-textarea" rows="6" data-i18n-placeholder="phTadabbur" placeholder="What stirred in your heart while reading this? How does it connect to your week?"></textarea>
+        </div>
+        <span id="note-saved-timestamp" class="note-timestamp"></span>
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-note" class="btn-danger-ghost hidden" data-i18n="btnDeleteNote">Delete Note</button>
+          <button type="button" class="btn-cancel" data-close-modal="modal-note" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn-submit-gold" data-i18n="btnSaveTadabbur">Save Tadabbur</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 1-TAP WHATSAPP SHARE IMAGE ==================== -->
+  <div id="modal-share" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+    <div class="modal-sheet modal-sheet-share">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="modalShareEyebrow">1080 × 1350 Portrait Card</span>
+          <h3 id="modal-share-title" class="modal-title" data-i18n="modalShareTitle">Share Wisdom Card</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-share" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body-pad share-preview-wrap">
+        <div class="share-canvas-frame">
+          <canvas id="share-canvas" width="1080" height="1350"></canvas>
+        </div>
+        <label class="share-toggle-row" id="share-arabic-option">
+          <input type="checkbox" id="share-include-arabic" checked />
+          <span data-i18n="shareIncludeArabic">Include Arabic text on share card</span>
+        </label>
+        <div class="share-action-buttons">
+          <button type="button" id="btn-share-native" class="btn-submit-gold">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span data-i18n="btnShareWhatsApp">Share Image (WhatsApp)</span>
+          </button>
+          <button type="button" id="btn-share-download" class="btn-outline-dark">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span data-i18n="btnDownloadPNG">Download PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: FOCUSED STORY-MODE DECK ==================== -->
+  <div id="modal-story" class="modal-backdrop story-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="story-deck-title">
+    <div class="story-deck-shell">
+      <div class="story-progress-segments" id="story-progress-segments"></div>
+      <div class="story-deck-header">
+        <div class="story-deck-meta">
+          <span class="story-deck-icon" id="story-deck-icon">✦</span>
+          <div>
+            <h3 id="story-deck-title" class="story-deck-title">Today's 5</h3>
+            <span id="story-deck-counter" class="story-deck-counter">1 / 5</span>
+          </div>
+        </div>
+        <div class="story-deck-controls">
+          <button type="button" id="btn-story-listen" class="story-ctrl-btn" title="Listen to this story">🔊</button>
+          <button type="button" class="story-ctrl-btn" data-close-modal="modal-story" aria-label="Close story">&times;</button>
+        </div>
+      </div>
+
+      <div class="story-card-stage" id="story-card-stage"></div>
+
+      <div class="story-deck-footer">
+        <button type="button" id="btn-story-prev" class="btn-outline-gold">← <span data-i18n="storyPrev">Prev</span></button>
+        <button type="button" id="btn-story-next" class="btn-solid-gold"><span data-i18n="storyNext">Next</span> →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
