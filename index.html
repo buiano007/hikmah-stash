@@ -26,12 +26,12 @@
   <!-- Subtle Geometric Manuscript Watermark Layer -->
   <div class="bg-pattern" aria-hidden="true"></div>
 
-  <!-- Top App Header -->
+  <!-- Top App Header (Mobile-First Clean Bar + Unified Settings Dropdown) -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Hikmah Stash Home">
         <div class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="30" height="30">
+          <svg viewBox="0 0 40 40" width="28" height="28">
             <rect x="7" y="7" width="26" height="26" rx="3" fill="none" stroke="#D4AF37" stroke-width="2" />
             <rect x="7" y="7" width="26" height="26" rx="3" fill="none" stroke="#D4AF37" stroke-width="2" transform="rotate(45 20 20)" />
             <circle cx="20" cy="20" r="6" fill="#D4AF37" opacity="0.9" />
@@ -40,63 +40,20 @@
         </div>
         <div class="brand-text">
           <h1 class="brand-title">Hikmah Stash</h1>
-          <button type="button" id="sync-status-btn" class="sync-pill" title="Click to sync with live Hikmah Stash DB">
+          <span class="brand-mini-meta">
             <span class="sync-dot" id="sync-dot"></span>
             <span id="sync-label">Connecting…</span>
-          </button>
+          </span>
         </div>
       </div>
 
       <div class="header-actions">
-        <!-- Consecutive-Day Amal Streak & Daily Amals Badge -->
+        <!-- Consecutive-Day Amal Streak Badge -->
         <button type="button" id="header-streak-pill" class="header-streak-pill" title="Amal Streak & Amals Completed Today">
           <span class="streak-flame" aria-hidden="true">🔥</span>
           <span id="header-streak-days">0d</span>
           <span class="streak-sep" aria-hidden="true">·</span>
           <span id="header-amals-today">✓0</span>
-        </button>
-
-        <!-- Barakah Time Reclaimed Counter -->
-        <button type="button" id="barakah-time-pill" class="barakah-pill" title="Barakah Time spent reading & listening today">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
-          </svg>
-          <span class="barakah-value" id="barakah-time-value">0m</span>
-          <span class="barakah-label" data-i18n="barakahShort">Barakah</span>
-        </button>
-
-        <!-- Hands-Free Audio Auto-Play Toggle -->
-        <button type="button" id="btn-toggle-autoplay" class="autoplay-btn" aria-pressed="false" title="Hands-free audio narration auto-play">
-          <svg class="autoplay-icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <polygon points="6 4 20 12 6 20 6 4"/>
-          </svg>
-          <span class="autoplay-bars hidden" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="autoplay-label" data-i18n="btnAutoPlay">Auto-Play</span>
-        </button>
-
-        <!-- Compact Voice Selector Dropdown -->
-        <label class="voice-picker-wrap" title="Choose narration voice">
-          <svg class="voice-picker-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
-          </svg>
-          <select id="voice-select" class="voice-select" aria-label="Narration voice selector"></select>
-        </label>
-
-        <!-- EN | SW Language Toggle -->
-        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
-          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
-          <span class="lang-divider" aria-hidden="true">|</span>
-          <button type="button" class="lang-btn" data-lang="sw" aria-pressed="false">SW</button>
-        </div>
-
-        <!-- Night Reading Mode Toggle -->
-        <button type="button" id="btn-toggle-theme" class="icon-btn" title="Toggle Night Reading mode" aria-label="Toggle Night Reading mode">
-          <svg id="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-          </svg>
         </button>
 
         <!-- Quick-Add Card Button -->
@@ -106,6 +63,88 @@
           </svg>
           <span class="btn-add-text" data-i18n="btnAdd">Add</span>
         </button>
+
+        <!-- Unified Mobile-First Menu / Settings Dropdown Trigger -->
+        <button type="button" id="btn-header-menu" class="menu-trigger-btn" aria-expanded="false" aria-controls="header-menu-panel" aria-label="Open menu and settings">
+          <svg class="menu-icon-bars" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <span class="menu-trigger-lang" id="menu-trigger-lang">EN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Unified Settings & Tools Dropdown Panel -->
+    <div id="header-menu-panel" class="header-menu-panel hidden" role="region" aria-label="App settings and controls">
+      <div class="menu-panel-inner">
+        <!-- Quick Stats Row -->
+        <div class="menu-stats-row">
+          <button type="button" id="barakah-time-pill" class="menu-stat-card" title="Barakah Time spent reading & listening today">
+            <span class="menu-stat-icon" aria-hidden="true">⏱</span>
+            <span class="menu-stat-meta">
+              <span class="menu-stat-label" data-i18n="barakahFull">Barakah Time</span>
+              <strong class="barakah-value" id="barakah-time-value">0m</strong>
+            </span>
+          </button>
+
+          <button type="button" id="sync-status-btn" class="menu-stat-card" title="Tap to refresh from Hikmah Stash DB">
+            <span class="menu-stat-icon" aria-hidden="true">🔄</span>
+            <span class="menu-stat-meta">
+              <span class="menu-stat-label" data-i18n="menuSyncTitle">Sync Library</span>
+              <strong id="menu-sync-cta" data-i18n="menuSyncNow">Refresh DB</strong>
+            </span>
+          </button>
+        </div>
+
+        <!-- Language Switcher -->
+        <div class="menu-row">
+          <span class="menu-row-label" data-i18n="menuLanguage">Language / Lugha</span>
+          <div class="lang-toggle menu-lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
+            <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">English</button>
+            <button type="button" class="lang-btn" data-lang="sw" aria-pressed="false">Kiswahili</button>
+          </div>
+        </div>
+
+        <!-- Hands-Free Audio Auto-Play -->
+        <div class="menu-row">
+          <span class="menu-row-label" data-i18n="menuAutoPlay">Hands-Free Audio</span>
+          <button type="button" id="btn-toggle-autoplay" class="autoplay-btn menu-control-btn" aria-pressed="false">
+            <svg class="autoplay-icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <span class="autoplay-bars hidden" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="autoplay-label" data-i18n="btnAutoPlay">Auto-Play</span>
+          </button>
+        </div>
+
+        <!-- Narration Voice Picker -->
+        <div class="menu-row menu-row-stack">
+          <label for="voice-select" class="menu-row-label" data-i18n="menuVoice">Narration Voice</label>
+          <div class="voice-picker-wrap menu-voice-wrap">
+            <svg class="voice-picker-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            <select id="voice-select" class="voice-select menu-voice-select" aria-label="Narration voice selector"></select>
+          </div>
+        </div>
+
+        <!-- Reading Comfort Toggles (Night Reading & Arabic Text) -->
+        <div class="menu-toggles-grid">
+          <button type="button" id="btn-toggle-theme" class="menu-toggle-chip" aria-label="Toggle Night Reading mode">
+            <svg id="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <span id="menu-theme-label" data-i18n="menuNightMode">Night Mode</span>
+          </button>
+
+          <button type="button" id="btn-toggle-arabic" class="menu-toggle-chip" aria-pressed="true">
+            <span class="arabic-toggle-glyph">ع</span>
+            <span id="menu-arabic-label" data-i18n="menuArabicOn">Arabic: On</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -133,9 +172,6 @@
 
         <div class="feed-mode-right">
           <span class="reel-counter-pill" id="reel-counter-pill">1 / 10</span>
-          <button type="button" id="btn-toggle-arabic" class="mini-arabic-btn" title="Toggle Arabic text on cards" aria-pressed="true">
-            <span class="arabic-toggle-glyph">ع</span>
-          </button>
           <!-- Swipe (Reels) | List View Toggle -->
           <div class="view-mode-toggle" id="view-mode-toggle" role="group" aria-label="Feed layout mode">
             <button type="button" class="view-mode-btn active" data-feed-mode="reels" aria-pressed="true" title="Vertical Swipe Reels Mode">

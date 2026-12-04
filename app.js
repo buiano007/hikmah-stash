@@ -98,6 +98,16 @@ const I18N = {
     btnAutoPlay: "Auto-Play",
     btnAutoPlayActive: "Playing",
     barakahShort: "Barakah",
+    barakahFull: "Barakah Time",
+    menuSyncTitle: "Sync Library",
+    menuSyncNow: "Refresh DB",
+    menuLanguage: "Language / Lugha",
+    menuAutoPlay: "Hands-Free Audio",
+    menuVoice: "Narration Voice",
+    menuNightMode: "Night Mode",
+    menuClassicMode: "Classic Mode",
+    menuArabicOn: "Arabic: On",
+    menuArabicOff: "Arabic: Off",
     btnFilters: "Filters",
     modeReels: "Swipe",
     modeList: "List",
@@ -457,6 +467,16 @@ const I18N = {
     btnAutoPlay: "Sauti Moja",
     btnAutoPlayActive: "Inasoma",
     barakahShort: "Baraka",
+    barakahFull: "Muda wa Baraka",
+    menuSyncTitle: "Maktaba",
+    menuSyncNow: "Sasisha DB",
+    menuLanguage: "Lugha / Language",
+    menuAutoPlay: "Sauti ya Moja kwa Moja",
+    menuVoice: "Sauti ya Usomaji",
+    menuNightMode: "Hali ya Usiku",
+    menuClassicMode: "Hali ya Asili",
+    menuArabicOn: "Kiarabu: Washa",
+    menuArabicOff: "Kiarabu: Zima",
     btnFilters: "Chuja",
     modeReels: "Telezesha",
     modeList: "Orodha",
@@ -664,12 +684,14 @@ function applyStaticTranslations() {
   document.documentElement.lang = lang;
   document.title = t("pageTitle");
 
-  // Update EN | SW toggle buttons
+  // Update EN | SW toggle buttons & header menu lang badge
   document.querySelectorAll("#lang-toggle .lang-btn").forEach((btn) => {
     const isActive = btn.dataset.lang === lang;
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-pressed", String(isActive));
   });
+  const triggerLang = document.getElementById("menu-trigger-lang");
+  if (triggerLang) triggerLang.textContent = lang.toUpperCase();
 
   // Static data-i18n text elements
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -3297,6 +3319,7 @@ function renderStashedCardsList() {
 
 /* ==================== VIEW NAVIGATION & PREFERENCES ==================== */
 function switchView(viewName) {
+  setHeaderMenuOpen(false);
   state.activeView = viewName;
   document.querySelectorAll(".view-section").forEach((sec) => {
     sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
@@ -3367,7 +3390,22 @@ function applyThemeAndPrefs() {
   if (metaTheme) metaTheme.setAttribute("content", isNight ? "#08180F" : "#0D2818");
 
   const arabicBtn = document.getElementById("btn-toggle-arabic");
-  arabicBtn.setAttribute("aria-pressed", String(state.prefs.showArabic));
+  if (arabicBtn) arabicBtn.setAttribute("aria-pressed", String(state.prefs.showArabic));
+
+  const themeLabel = document.getElementById("menu-theme-label");
+  if (themeLabel) themeLabel.textContent = isNight ? t("menuClassicMode") : t("menuNightMode");
+
+  const arabicLabel = document.getElementById("menu-arabic-label");
+  if (arabicLabel) arabicLabel.textContent = state.prefs.showArabic ? t("menuArabicOn") : t("menuArabicOff");
+}
+
+function setHeaderMenuOpen(open) {
+  const panel = document.getElementById("header-menu-panel");
+  const trigger = document.getElementById("btn-header-menu");
+  if (!panel || !trigger) return;
+  const shouldOpen = Boolean(open);
+  panel.classList.toggle("hidden", !shouldOpen);
+  trigger.setAttribute("aria-expanded", String(shouldOpen));
 }
 
 /* ==================== MODALS: OPEN / CLOSE ==================== */
@@ -3828,6 +3866,23 @@ function bindEvents() {
     syncFromRemote(true);
   });
 
+  // Unified Header Settings & Language Dropdown Menu
+  const menuTrigger = document.getElementById("btn-header-menu");
+  const menuPanel = document.getElementById("header-menu-panel");
+  if (menuTrigger && menuPanel) {
+    menuTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !menuPanel.classList.contains("hidden");
+      setHeaderMenuOpen(!isOpen);
+    });
+    document.addEventListener("click", (e) => {
+      if (menuPanel.classList.contains("hidden")) return;
+      if (!menuPanel.contains(e.target) && !menuTrigger.contains(e.target)) {
+        setHeaderMenuOpen(false);
+      }
+    });
+  }
+
   // Header Amal Streak pill click
   document.getElementById("header-streak-pill").addEventListener("click", () => {
     const todayAmals = (state.amalsByDate[todayKey()] || []).length;
@@ -3915,6 +3970,7 @@ function bindEvents() {
 
   // Open Quick-Add Modal
   document.getElementById("btn-open-add").addEventListener("click", () => {
+    setHeaderMenuOpen(false);
     openModal("modal-add");
     setTimeout(() => document.getElementById("add-title").focus(), 60);
   });
@@ -4308,6 +4364,7 @@ function bindEvents() {
     if (e.key === "Escape") {
       document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => closeModal(m.id));
       if (state.filtersDrawerOpen) setFiltersDrawerOpen(false);
+      setHeaderMenuOpen(false);
       return;
     }
 
