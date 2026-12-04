@@ -3683,6 +3683,160 @@ body {
   }
 }
 
+/* ==========================================================================
+   V5 TABLET (iPad >= 768px) & DESKTOP RESPONSIVE LAYOUT
+   Phones (< 768px): clean mobile header + unified dropdown menu
+   iPad/Tablet & Desktop (>= 768px): spacious desktop header + floating dock
+   ========================================================================== */
+
+/* Hide desktop/tablet inline controls on phones (< 768px) */
+.tablet-up-only {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .tablet-up-only {
+    display: inline-flex !important;
+  }
+
+  /* Spacious Tablet & Desktop Header */
+  .header-inner {
+    max-width: 1040px;
+    padding: 12px 24px;
+    gap: 14px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 1.24rem;
+  }
+
+  .brand-mini-meta {
+    font-size: 0.72rem;
+  }
+
+  .btn-add-text {
+    display: inline !important;
+  }
+
+  /* On tablet/desktop, lang & main controls are already in the header, so make menu trigger a clean compact gear/menu icon */
+  .menu-trigger-lang {
+    display: none;
+  }
+
+  .menu-trigger-btn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header-menu-panel {
+    top: 66px;
+    right: max(24px, calc(50% - 520px));
+    width: 350px;
+  }
+
+  /* Centered Spacious Workspace on iPad & Desktop */
+  .app-main {
+    max-width: 840px;
+    padding: 18px 28px 104px;
+  }
+
+  body.reels-active .app-main {
+    max-width: 840px;
+    padding: 12px 28px 92px;
+  }
+
+  /* Centered, Well-Spaced Story Rings on iPad/Desktop */
+  .story-rings-bar {
+    justify-content: center;
+    gap: 24px;
+    padding: 4px 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .story-ring-btn {
+    width: 88px;
+  }
+
+  .story-ring-outer {
+    width: 64px;
+    height: 64px;
+  }
+
+  .story-ring-inner {
+    font-size: 1.45rem;
+  }
+
+  .story-ring-label {
+    font-size: 0.74rem;
+    max-width: 88px;
+  }
+
+  /* Refined Feed Mode Bar */
+  .feed-mode-bar {
+    padding: 9px 14px;
+    margin-bottom: 12px;
+  }
+
+  .mini-hijri-pill {
+    display: inline-flex;
+  }
+
+  /* Generous Manuscript Card Padding on iPad/Desktop */
+  .reel-slide {
+    padding: 6px 0 12px;
+  }
+
+  .reel-slide .wisdom-card {
+    max-width: 760px;
+    padding: 28px 32px 22px;
+  }
+
+  .wisdom-card {
+    padding: 26px 30px 20px;
+  }
+
+  .quiz-card {
+    max-width: 760px;
+    padding: 28px 32px 24px;
+  }
+
+  /* Floating Centered Bottom Nav Dock (never awkwardly stretched edge-to-edge on iPad/Desktop!) */
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: min(520px, calc(100vw - 48px));
+    border: 1.2px solid rgba(212, 175, 55, 0.38);
+    border-radius: 20px;
+    padding: 7px 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Floating Up/Down Reels Arrows neatly beside the card */
+  .reels-nav-fab {
+    display: flex !important;
+    right: max(14px, calc(50% - 455px));
+  }
+
+  .toast-container {
+    bottom: 92px;
+  }
+}
+
+/* On medium iPad portrait (768px-900px), hide floating side FAB arrows if screen isn't wide enough to avoid touching card edges */
+@media (min-width: 768px) and (max-width: 960px) {
+  .reels-nav-fab {
+    display: none !important;
+  }
+}
+
+
 
 
 /* ==================== DOUBLE-TAP GOLD GEOMETRIC PULSE ==================== */

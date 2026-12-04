@@ -687,8 +687,8 @@ function applyStaticTranslations() {
   document.documentElement.lang = lang;
   document.title = t("pageTitle");
 
-  // Update EN | SW toggle buttons & header menu lang badge
-  document.querySelectorAll("#lang-toggle .lang-btn").forEach((btn) => {
+  // Update EN | SW toggle buttons (mobile dropdown + tablet/desktop header) & header menu lang badge
+  document.querySelectorAll("#lang-toggle .lang-btn, #desktop-lang-toggle .lang-btn").forEach((btn) => {
     const isActive = btn.dataset.lang === lang;
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-pressed", String(isActive));
@@ -1313,15 +1313,19 @@ function formatBarakahShort(totalSeconds) {
 
 function renderBarakahTime() {
   const valEl = document.getElementById("barakah-time-value");
+  const deskValEl = document.getElementById("desktop-barakah-value");
   const pillEl = document.getElementById("barakah-time-pill");
-  if (!valEl) return;
+  const deskPillEl = document.getElementById("desktop-barakah-pill");
   const secs = getTodayBarakahSeconds();
-  valEl.textContent = formatBarakahShort(secs);
-  if (pillEl) {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    pillEl.title = t("toastBarakahTime", m, s);
-  }
+  const formatted = formatBarakahShort(secs);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  const tip = t("toastBarakahTime", m, s);
+
+  if (valEl) valEl.textContent = formatted;
+  if (deskValEl) deskValEl.textContent = formatted;
+  if (pillEl) pillEl.title = tip;
+  if (deskPillEl) deskPillEl.title = tip;
 }
 
 function startBarakahTimeTracker() {
@@ -1750,8 +1754,7 @@ function buildThreePartSpeechSegments(card) {
 }
 
 function updateSpeakingUI() {
-  const autoBtn = document.getElementById("btn-toggle-autoplay");
-  if (autoBtn) {
+  document.querySelectorAll("#btn-toggle-autoplay, #desktop-autoplay-btn").forEach((autoBtn) => {
     autoBtn.setAttribute("aria-pressed", String(state.autoPlay));
     const playIcon = autoBtn.querySelector(".autoplay-icon-play");
     const eqBars = autoBtn.querySelector(".autoplay-bars");
@@ -1759,7 +1762,7 @@ function updateSpeakingUI() {
     if (playIcon) playIcon.classList.toggle("hidden", state.autoPlay);
     if (eqBars) eqBars.classList.toggle("hidden", !state.autoPlay);
     if (label) label.textContent = state.autoPlay ? t("btnAutoPlayActive") : t("btnAutoPlay");
-  }
+  });
 
   document.querySelectorAll(".wisdom-card[data-card-id]").forEach((cardEl) => {
     const isSpeaking = cardEl.dataset.cardId === state.speakingCardId;
@@ -3395,8 +3398,10 @@ function setLanguage(lang) {
 function applyThemeAndPrefs() {
   document.documentElement.setAttribute("data-theme", state.prefs.theme);
   const isNight = state.prefs.theme === "night";
-  document.getElementById("icon-moon").classList.toggle("hidden", isNight);
-  document.getElementById("icon-sun").classList.toggle("hidden", !isNight);
+  document.getElementById("icon-moon")?.classList.toggle("hidden", isNight);
+  document.getElementById("icon-sun")?.classList.toggle("hidden", !isNight);
+  document.querySelectorAll(".theme-icon-moon").forEach((el) => el.classList.toggle("hidden", isNight));
+  document.querySelectorAll(".theme-icon-sun").forEach((el) => el.classList.toggle("hidden", !isNight));
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", isNight ? "#08180F" : "#0D2818");
 
@@ -3901,16 +3906,19 @@ function bindEvents() {
     showToast(t("toastStreakSummary", todayAmals, streak));
   });
 
-  // Barakah Time pill click
-  document.getElementById("barakah-time-pill").addEventListener("click", () => {
+  // Barakah Time pill click (mobile dropdown + tablet/desktop header)
+  const onBarakahClick = () => {
     const secs = getTodayBarakahSeconds();
     const m = Math.floor(secs / 60);
     const s = secs % 60;
     showToast(t("toastBarakahTime", m, s));
-  });
+  };
+  document.getElementById("barakah-time-pill")?.addEventListener("click", onBarakahClick);
+  document.getElementById("desktop-barakah-pill")?.addEventListener("click", onBarakahClick);
 
-  // Hands-Free Audio Auto-Play toggle
-  document.getElementById("btn-toggle-autoplay").addEventListener("click", toggleAutoPlay);
+  // Hands-Free Audio Auto-Play toggle (mobile dropdown + tablet/desktop header)
+  document.getElementById("btn-toggle-autoplay")?.addEventListener("click", toggleAutoPlay);
+  document.getElementById("desktop-autoplay-btn")?.addEventListener("click", toggleAutoPlay);
 
   // Compact Voice Selector Dropdown
   const voiceSelect = document.getElementById("voice-select");
@@ -3954,15 +3962,17 @@ function bindEvents() {
     scrollToReelIndex(state.activeReelIndex + 1);
   });
 
-  // EN | SW Language Toggle
-  document.getElementById("lang-toggle").addEventListener("click", (e) => {
+  // EN | SW Language Toggle (mobile dropdown + tablet/desktop header)
+  const onLangClick = (e) => {
     const btn = e.target.closest("[data-lang]");
     if (!btn) return;
     setLanguage(btn.dataset.lang);
-  });
+  };
+  document.getElementById("lang-toggle")?.addEventListener("click", onLangClick);
+  document.getElementById("desktop-lang-toggle")?.addEventListener("click", onLangClick);
 
   // Global Arabic toggle
-  document.getElementById("btn-toggle-arabic").addEventListener("click", () => {
+  document.getElementById("btn-toggle-arabic")?.addEventListener("click", () => {
     state.prefs.showArabic = !state.prefs.showArabic;
     state.collapsedArabicIds.clear();
     writeJSON(STORAGE_KEYS.PREFS, state.prefs);
@@ -3971,13 +3981,15 @@ function bindEvents() {
     showToast(state.prefs.showArabic ? t("toastArabicShown") : t("toastArabicHidden"));
   });
 
-  // Night Reading mode toggle
-  document.getElementById("btn-toggle-theme").addEventListener("click", () => {
+  // Night Reading mode toggle (mobile dropdown + tablet/desktop header)
+  const onThemeToggle = () => {
     state.prefs.theme = state.prefs.theme === "night" ? "manuscript" : "night";
     writeJSON(STORAGE_KEYS.PREFS, state.prefs);
     applyThemeAndPrefs();
     showToast(state.prefs.theme === "night" ? t("toastNightOn") : t("toastManuscriptOn"));
-  });
+  };
+  document.getElementById("btn-toggle-theme")?.addEventListener("click", onThemeToggle);
+  document.getElementById("desktop-theme-btn")?.addEventListener("click", onThemeToggle);
 
   // Open Quick-Add Modal
   document.getElementById("btn-open-add").addEventListener("click", () => {
