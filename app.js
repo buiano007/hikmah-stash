@@ -137,7 +137,8 @@ const I18N = {
     storySeerah: "2-Min Seerah",
     storySalaf: "Salaf Gems",
     storyMorningDuas: "Morning Duas",
-    storyEveningDuas: "Evening Duas",
+    storyEveningDuas: "Evening Shield",
+    toastNoDuasYet: "Sync live DB to load Morning & Evening Duas",
     storySurprise: "Surprise Me",
     storyPrev: "Prev",
     storyNext: "Next",
@@ -506,7 +507,8 @@ const I18N = {
     storySeerah: "Sira Dakika 2",
     storySalaf: "Lulu za Salaf",
     storyMorningDuas: "Dua Asubuhi",
-    storyEveningDuas: "Dua Jioni",
+    storyEveningDuas: "Ngao ya Jioni",
+    toastNoDuasYet: "Sasisha DB ili kupakia Dua za Asubuhi na Jioni",
     storySurprise: "Nishtue",
     storyPrev: "Nyuma",
     storyNext: "Mbele",
@@ -552,7 +554,8 @@ const I18N = {
     },
     journeys: {
       "Prophetic Emotional Intelligence": "Akili ya Kihisia ya Mtume ﷺ",
-      "5 Lessons from Surah Yusuf": "Mafunzo 5 kutoka Surah Yusuf"
+      "5 Lessons from Surah Yusuf": "Mafunzo 5 kutoka Surah Yusuf",
+      "Morning & Evening Adhkar": "Adhkar za Asubuhi na Jioni"
     },
     defaultFolders: {
       "Favorites": "Pendwa",
@@ -2517,6 +2520,10 @@ function getStoryDefinitions() {
     return copy.slice(0, limit);
   };
 
+  const duaCards = state.cards.filter(
+    (c) => c.Category === "Daily Duas" || c.Journey === "Morning & Evening Adhkar"
+  );
+
   return [
     {
       id: "todays5",
@@ -2540,7 +2547,7 @@ function getStoryDefinitions() {
       id: isMorning ? "morning-duas" : "evening-duas",
       icon: isMorning ? "🌅" : "🌙",
       title: isMorning ? t("storyMorningDuas") : t("storyEveningDuas"),
-      cards: pickByMatcher((c) => /dua|quran|gratitude|hardship/i.test(`${c.Category} ${c.Mood_Tag}`), 5)
+      cards: duaCards
     },
     {
       id: "surprise",
@@ -2578,7 +2585,11 @@ function renderStoryRings() {
 function openStoryDeck(storyId) {
   const defs = getStoryDefinitions();
   const found = defs.find((s) => s.id === storyId);
-  if (!found || !found.cards.length) return;
+  if (!found) return;
+  if (!found.cards.length) {
+    showToast(t("toastNoDuasYet"));
+    return;
+  }
 
   state.activeStoryDeck = {
     id: found.id,
