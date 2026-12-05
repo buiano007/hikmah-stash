@@ -176,6 +176,18 @@
             <span id="menu-arabic-label" data-i18n="menuArabicOn">Arabic: On</span>
           </button>
         </div>
+
+        <!-- Cross-Device Sync & Heart SOS Quick Launchers -->
+        <div class="menu-toggles-grid">
+          <button type="button" id="btn-open-device-sync" class="menu-toggle-chip menu-sync-chip">
+            <span aria-hidden="true">📱</span>
+            <span data-i18n="menuDeviceSync">Sync Devices</span>
+          </button>
+          <button type="button" id="btn-menu-heart-sos" class="menu-toggle-chip menu-sos-chip">
+            <span aria-hidden="true">🕊</span>
+            <span data-i18n="btnNeedPeace">Need Peace?</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -186,6 +198,20 @@
     <section id="view-home" class="view-section active" aria-label="Home Feed">
       <!-- Instagram-Style Top Story Rings -->
       <div class="story-rings-bar" id="story-rings-bar" role="region" aria-label="Daily Hikmah Stories"></div>
+
+      <!-- Prayer-Time Companion + Heart SOS 60-Second Calm Mode Strip -->
+      <div class="companion-strip" id="companion-strip" role="region" aria-label="Prayer Time and Heart SOS">
+        <button type="button" id="btn-prayer-pill" class="prayer-countdown-pill" title="Tap to view today's prayer times and change location">
+          <span class="prayer-pill-icon" aria-hidden="true">🕌</span>
+          <span id="prayer-countdown-text" class="prayer-pill-text">Loading prayer times…</span>
+          <span id="prayer-jumuah-chip" class="prayer-jumuah-chip hidden" data-i18n="jumuahShort">✦ Al-Kahf</span>
+        </button>
+
+        <button type="button" id="btn-open-heart-sos" class="heart-sos-pill" title="Open 60-Second Heart SOS Calm Mode">
+          <span class="heart-sos-icon" aria-hidden="true">🕊</span>
+          <span data-i18n="btnNeedPeace">Need Peace?</span>
+        </button>
+      </div>
 
       <!-- Compact Top Control Strip (Visible in Reels Mode & List Mode) -->
       <div class="feed-mode-bar" id="feed-mode-bar">
@@ -557,7 +583,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: 1-TAP WHATSAPP SHARE IMAGE ==================== -->
+  <!-- ==================== MODAL 4: 1-TAP WHATSAPP SHARE IMAGE + 3 THEMES + DIRECT LINK ==================== -->
   <div id="modal-share" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
     <div class="modal-sheet modal-sheet-share">
       <div class="modal-header">
@@ -568,6 +594,22 @@
         <button type="button" class="modal-close" data-close-modal="modal-share" aria-label="Close modal">&times;</button>
       </div>
       <div class="modal-body-pad share-preview-wrap">
+        <!-- 3 Share Card Visual Themes -->
+        <div class="share-theme-picker" id="share-theme-picker" role="group" aria-label="Share card theme">
+          <button type="button" class="share-theme-btn active" data-share-theme="emerald" aria-pressed="true">
+            <span class="theme-swatch swatch-emerald" aria-hidden="true"></span>
+            <span data-i18n="shareThemeEmerald">Emerald Manuscript</span>
+          </button>
+          <button type="button" class="share-theme-btn" data-share-theme="midnight" aria-pressed="false">
+            <span class="theme-swatch swatch-midnight" aria-hidden="true"></span>
+            <span data-i18n="shareThemeMidnight">Midnight Gold</span>
+          </button>
+          <button type="button" class="share-theme-btn" data-share-theme="parchment" aria-pressed="false">
+            <span class="theme-swatch swatch-parchment" aria-hidden="true"></span>
+            <span data-i18n="shareThemeParchment">Warm Parchment</span>
+          </button>
+        </div>
+
         <div class="share-canvas-frame">
           <canvas id="share-canvas" width="1080" height="1920"></canvas>
         </div>
@@ -589,8 +631,113 @@
             </svg>
             <span data-i18n="btnDownloadPNG">Download PNG</span>
           </button>
+          <button type="button" id="btn-share-copy-link" class="btn-outline-dark btn-copy-link">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span data-i18n="btnCopyCardLink">Copy Direct Link</span>
+          </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: CROSS-DEVICE SYNC (PHONE ↔ IPAD ↔ MAC) ==================== -->
+  <div id="modal-device-sync" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="syncModalEyebrow">Phone ↔ iPad ↔ Desktop</span>
+          <h3 id="modal-sync-title" class="modal-title" data-i18n="syncModalTitle">Sync Your Progress</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-device-sync" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body-pad sync-modal-body">
+        <p class="sync-modal-desc" data-i18n="syncModalDesc">Transfer your Stashes, private Tadabbur notes, Amal Streaks, Journey progress, and Read history across devices — no account required.</p>
+        <div id="sync-stats-summary" class="sync-stats-summary"></div>
+
+        <div class="sync-section">
+          <div class="sync-section-head">
+            <strong data-i18n="syncExportHeading">1. Export From This Device</strong>
+          </div>
+          <textarea id="sync-export-code" class="sync-code-box" rows="3" readonly aria-label="Export sync code"></textarea>
+          <div class="sync-btn-row">
+            <button type="button" id="btn-copy-sync-code" class="btn-submit-gold" data-i18n="btnCopySyncCode">📋 Copy Sync Code</button>
+            <button type="button" id="btn-download-sync-file" class="btn-outline-dark" data-i18n="btnDownloadBackup">↓ Save Backup (.json)</button>
+          </div>
+        </div>
+
+        <div class="sync-section">
+          <div class="sync-section-head">
+            <strong data-i18n="syncImportHeading">2. Import Onto This Device</strong>
+            <label class="sync-merge-toggle">
+              <input type="checkbox" id="sync-merge-checkbox" checked />
+              <span data-i18n="syncMergeLabel">Smart Merge (keep both devices)</span>
+            </label>
+          </div>
+          <textarea id="sync-import-code" class="sync-code-box" rows="3" data-i18n-placeholder="phPasteSyncCode" placeholder="Paste your HIKMAH1:... sync code here…"></textarea>
+          <div class="sync-btn-row">
+            <button type="button" id="btn-apply-sync-code" class="btn-submit-gold" data-i18n="btnRestoreSync">✓ Restore &amp; Sync</button>
+            <button type="button" id="btn-import-sync-file" class="btn-outline-dark" data-i18n="btnUploadBackup">↑ Load .json File</button>
+            <input type="file" id="sync-file-input" accept=".json,.txt" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: PRAYER TIMES COMPANION ==================== -->
+  <div id="modal-prayer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-prayer-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" data-i18n="prayerModalEyebrow">AlAdhan Prayer Companion</span>
+          <h3 id="modal-prayer-title" class="modal-title" data-i18n="prayerModalTitle">Today's Prayer Times</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-prayer" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body-pad prayer-modal-body">
+        <div class="prayer-location-bar">
+          <span id="prayer-location-label" class="prayer-location-label">Detecting city…</span>
+          <button type="button" id="btn-prayer-gps" class="btn-solid-gold-sm" data-i18n="btnUseGPS">📍 Use My GPS</button>
+        </div>
+
+        <div id="prayer-times-grid" class="prayer-times-grid"></div>
+
+        <div id="prayer-adhkar-phase" class="prayer-adhkar-phase"></div>
+
+        <form id="form-prayer-city" class="prayer-city-form">
+          <input type="text" id="prayer-city-input" data-i18n-placeholder="phPrayerCity" placeholder="City (e.g., Dar es Salaam, London)" required />
+          <input type="text" id="prayer-country-input" data-i18n-placeholder="phPrayerCountry" placeholder="Country (e.g., Tanzania, UK)" required />
+          <button type="submit" class="btn-submit-gold" data-i18n="btnUpdateCity">Update</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: "HEART SOS" 60-SECOND CALM MODE ==================== -->
+  <div id="modal-heart-sos" class="modal-backdrop story-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="heart-sos-title">
+    <div class="sos-shell">
+      <div class="sos-header">
+        <div class="sos-header-meta">
+          <span class="sos-eyebrow" data-i18n="sosEyebrow">✦ 60-Second Calm Mode</span>
+          <h3 id="heart-sos-title" class="sos-title" data-i18n="sosTitle">Heart SOS — Find Sakinah</h3>
+        </div>
+        <button type="button" class="story-ctrl-btn" data-close-modal="modal-heart-sos" aria-label="Close Heart SOS">&times;</button>
+      </div>
+
+      <!-- Step Indicator -->
+      <div id="sos-step-dots" class="sos-step-dots hidden">
+        <span class="sos-dot active" data-sos-step-dot="1">1</span>
+        <span class="sos-dot-line"></span>
+        <span class="sos-dot" data-sos-step-dot="2">2</span>
+        <span class="sos-dot-line"></span>
+        <span class="sos-dot" data-sos-step-dot="3">3</span>
+      </div>
+
+      <!-- Dynamic Stage (Step 0: Emotion Picker | Step 1: Breathing | Step 2: Ayah + Dua | Step 3: Dhikr Counter) -->
+      <div id="sos-stage" class="sos-stage"></div>
     </div>
   </div>
 

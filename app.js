@@ -28,6 +28,8 @@ const STORAGE_KEYS = {
   DHIKR: "hikmah_stash_dhikr_v1",
   STORIES_SEEN: "hikmah_stash_stories_seen_v1",
   READ_CARDS: "hikmah_stash_read_cards_v1",
+  PRAYER_CACHE: "hikmah_stash_prayer_cache_v1",
+  PRAYER_LOC: "hikmah_stash_prayer_loc_v1",
   PREFS: "hikmah_stash_prefs_v1"
 };
 
@@ -260,8 +262,60 @@ const I18N = {
     shareIncludeArabic: "Include Arabic text on share card",
     btnShareWhatsApp: "Share Image (WhatsApp)",
     btnDownloadPNG: "Download PNG",
+    btnCopyCardLink: "Copy Direct Link",
+    shareThemeEmerald: "Emerald Manuscript",
+    shareThemeMidnight: "Midnight Gold",
+    shareThemeParchment: "Warm Parchment",
     shareCanvasFooter: "DAILY ISLAMIC WISDOM  •  REFLECT & ACT",
     shareTextSuffix: "Shared from Hikmah Stash",
+    menuDeviceSync: "Sync Devices",
+    btnNeedPeace: "Need Peace?",
+    jumuahShort: "✦ Al-Kahf",
+    syncModalEyebrow: "Phone ↔ iPad ↔ Desktop",
+    syncModalTitle: "Sync Your Progress",
+    syncModalDesc: "Transfer your Stashes, private Tadabbur notes, Amal Streaks, Journey progress, and Read history across devices — no account required.",
+    syncExportHeading: "1. Export From This Device",
+    btnCopySyncCode: "📋 Copy Sync Code",
+    btnDownloadBackup: "↓ Save Backup (.json)",
+    syncImportHeading: "2. Import Onto This Device",
+    syncMergeLabel: "Smart Merge (keep both devices)",
+    phPasteSyncCode: "Paste your HIKMAH1:... sync code here…",
+    btnRestoreSync: "✓ Restore & Sync",
+    btnUploadBackup: "↑ Load .json File",
+    prayerModalEyebrow: "AlAdhan Prayer Companion",
+    prayerModalTitle: "Today's Prayer Times",
+    btnUseGPS: "📍 Use My GPS",
+    phPrayerCity: "City (e.g., Dar es Salaam, London)",
+    phPrayerCountry: "Country (e.g., Tanzania, UK)",
+    btnUpdateCity: "Update",
+    prayerNextIn: (name, timeStr) => `${name} in ${timeStr}`,
+    prayerPhaseMorning: "🌅 Morning Duas Story Ring is active (Fajr → Asr).",
+    prayerPhaseEvening: "🌙 Evening Shield Story Ring is active (Asr → Fajr).",
+    prayerJumuahTip: " ✦ Jumu'ah Mubarak — recite Surah Al-Kahf & send abundant Salawat today.",
+    sosEyebrow: "✦ 60-Second Calm Mode",
+    sosTitle: "Heart SOS — Find Sakinah",
+    sosIntro: "Take 60 quiet seconds with Allah. Choose what your heart is carrying right now:",
+    sosBreathInhale: "Inhale Slowly",
+    sosBreathHold: "Hold Gently",
+    sosBreathExhale: "Exhale & Release",
+    sosBreathSub: "Breathe deeply and soften your shoulders — Allah is near.",
+    sosBtnToAyah: "Continue to Ayah →",
+    sosBtnPlayAyah: "🔊 Listen to Alafasy Recitation",
+    sosBtnPlayingAyah: "⏹ Stop Recitation",
+    sosDuaHeading: "Prophetic Du'a for Your Heart",
+    sosBtnToDhikr: "Continue to Dhikr →",
+    sosDhikrTapHint: "Tap to count",
+    sosDhikrDoneTitle: "May Allah fill your heart with lasting sakinah ✦",
+    sosBtnBackHome: "Return to Feed ✦",
+    sosBtnChangeMood: "← Choose Another",
+    toastLinkCopied: "Direct card link copied! Share anywhere ✦",
+    toastDeepLinkOpened: (id) => `Opened shared wisdom card ${id} ✦`,
+    toastSyncCodeCopied: "Sync code copied! Paste on your iPad or Phone ✦",
+    toastSyncDownloaded: "Saved hikmah-stash-backup.json!",
+    toastSyncRestored: (stashes, notes) => `Synced! ${stashes} stashed cards & ${notes} Tadabbur notes ready ✦`,
+    toastSyncInvalid: "Invalid sync code — please paste a complete HIKMAH1:... code",
+    toastPrayerUpdated: (loc) => `Prayer times updated for ${loc} 🕌`,
+    toastPrayerGPSDenied: "Location unavailable — enter your city below instead",
 
     // Toasts
     toastLangSwitched: "Language set to English",
@@ -440,8 +494,60 @@ const I18N = {
     shareIncludeArabic: "Jumuisha matini ya Kiarabu kwenye picha",
     btnShareWhatsApp: "Shiriki Picha (WhatsApp)",
     btnDownloadPNG: "Pakua PNG",
+    btnCopyCardLink: "Nakili Kiungo",
+    shareThemeEmerald: "Zumariadi Asili",
+    shareThemeMidnight: "Usiku wa Dhahabu",
+    shareThemeParchment: "Ngozi ya Zamani",
     shareCanvasFooter: "HEKIMA YA KIISLAMU KILA SIKU  •  TAFAKARI NA UTENDE",
     shareTextSuffix: "Imeshirikiwa kutoka Hikmah Stash",
+    menuDeviceSync: "Sawazisha Vifaa",
+    btnNeedPeace: "Utulivu wa Moyo",
+    jumuahShort: "✦ Al-Kahf",
+    syncModalEyebrow: "Simu ↔ iPad ↔ Kompyuta",
+    syncModalTitle: "Sawazisha Maendeleo Yako",
+    syncModalDesc: "Hamisha Hifadhi zako, madokezo binafsi ya Tadabburi, Mfululizo wa Amali, na maendeleo ya Safari kati ya vifaa — bila akaunti.",
+    syncExportHeading: "1. Hamisha Kutoka Kifaa Hiki",
+    btnCopySyncCode: "📋 Nakili Msimbo",
+    btnDownloadBackup: "↓ Hifadhi Nakala (.json)",
+    syncImportHeading: "2. Ingiza Kwenye Kifaa Hiki",
+    syncMergeLabel: "Unganisha (weka data za vifaa vyote)",
+    phPasteSyncCode: "Bandika msimbo wako wa HIKMAH1:... hapa…",
+    btnRestoreSync: "✓ Rejesha na Sawazisha",
+    btnUploadBackup: "↑ Pakia Faili (.json)",
+    prayerModalEyebrow: "Msaidizi wa Nyakati za Swala",
+    prayerModalTitle: "Nyakati za Swala Leo",
+    btnUseGPS: "📍 Tumia Eneo Langu",
+    phPrayerCity: "Mji (mf., Dar es Salaam, Nairobi)",
+    phPrayerCountry: "Nchi (mf., Tanzania, Kenya)",
+    btnUpdateCity: "Sasisha",
+    prayerNextIn: (name, timeStr) => `${name} baada ya ${timeStr}`,
+    prayerPhaseMorning: "🌅 Dua za Asubuhi zinawaka (Alfajiri → Alasiri).",
+    prayerPhaseEvening: "🌙 Ngao ya Jioni inawaka (Alasiri → Alfajiri).",
+    prayerJumuahTip: " ✦ Ijumaa Mubarak — soma Surah Al-Kahf na uzidishe Salawat leo.",
+    sosEyebrow: "✦ Hali ya Utulivu (Sekunde 60)",
+    sosTitle: "Msaada wa Moyo — Pata Sakinah",
+    sosIntro: "Tulia sekunde 60 na Allah. Chagua hali unayopitia moyoni sasa hivi:",
+    sosBreathInhale: "Vuta Pumzi Taratibu",
+    sosBreathHold: "Shikilia Kidogo",
+    sosBreathExhale: "Toa Pumzi na Uachie",
+    sosBreathSub: "Pumua kwa utulivu na ulegeze mabega — Allah yu karibu.",
+    sosBtnToAyah: "Endelea Kwenye Aya →",
+    sosBtnPlayAyah: "🔊 Sikiliza Kisomo cha Alafasy",
+    sosBtnPlayingAyah: "⏹ Simamisha Kisomo",
+    sosDuaHeading: "Du'a ya Mtume ﷺ kwa Moyo Wako",
+    sosBtnToDhikr: "Endelea Kwenye Dhikr →",
+    sosDhikrTapHint: "Gusa kuhesabu",
+    sosDhikrDoneTitle: "Allah aujaze moyo wako utulivu wa kudumu ✦",
+    sosBtnBackHome: "Rudi Mwanzo ✦",
+    sosBtnChangeMood: "← Chagua Hali Nyingine",
+    toastLinkCopied: "Kiungo cha kadi kimenakiliwa! Shiriki popote ✦",
+    toastDeepLinkOpened: (id) => `Imefungua kadi iliyoshirikiwa ${id} ✦`,
+    toastSyncCodeCopied: "Msimbo umenakiliwa! Bandika kwenye iPad au Simu ✦",
+    toastSyncDownloaded: "Faili hikmah-stash-backup.json imehifadhiwa!",
+    toastSyncRestored: (stashes, notes) => `Imesawazishwa! Kadi ${stashes} zilizohifadhiwa & madokezo ${notes} ✦`,
+    toastSyncInvalid: "Msimbo si sahihi — tafadhali bandika msimbo kamili wa HIKMAH1:...",
+    toastPrayerUpdated: (loc) => `Nyakati za Swala zimesasishwa kwa ${loc} 🕌`,
+    toastPrayerGPSDenied: "Eneo halikupatikana — andika jina la mji wako hapo chini",
 
     // Toasts
     toastLangSwitched: "Lugha imebadilishwa kuwa Kiswahili",
@@ -591,6 +697,18 @@ const state = {
   readCardIds: new Set(),   // Persisted read history for Unread-First feed sorting
   readDwellTimer: null,
   statusFilter: "all",      // "all" | "unread" | "stashed"
+  prayerTimes: null,        // { dateKey, locationLabel, timings: { Fajr, Dhuhr, Asr, Maghrib, Isha } }
+  prayerCountdownTimer: null,
+  pendingDeepLinkCardId: null,
+  deepLinkedCardId: null,
+  sosState: {
+    moodKey: null,
+    step: 0,
+    dhikrCount: 0,
+    breathTimer: null,
+    breathPhaseIdx: 0,
+    audioPlaying: false
+  },
   activeStoryDeck: null,    // { id, title, icon, cards, index }
   quizBank: {},             // { "quiz-0": { question, clue, options, correctIndex, explanation } }
   quizAnswers: {},          // { "quiz-0": chosenIndex }
@@ -599,6 +717,7 @@ const state = {
     showArabic: true,
     lang: "en",          // "en" | "sw"
     feedMode: "reels",   // "reels" | "list"
+    shareTheme: "emerald", // "emerald" | "midnight" | "parchment"
     voiceEN: "edge:en-US-AndrewMultilingualNeural",
     voiceSW: "edge:sw-TZ-DaudiNeural"
   },
@@ -933,6 +1052,7 @@ async function bootCards() {
     const normalized = cachedRaw.map((c, i) => normalizeCard(c, i)).filter(Boolean);
     state.cards = mergeCardsWithPending(normalized);
     renderAll();
+    tryOpenPendingDeepLinkCard();
     setSyncStatus("syncing");
   } else {
     // 2. Fallback to bundled cards.json on first offline boot
@@ -945,6 +1065,7 @@ async function bootCards() {
         state.cards = mergeCardsWithPending(normalized);
         writeJSON(STORAGE_KEYS.CARDS, state.cards);
         renderAll();
+        tryOpenPendingDeepLinkCard();
       }
     } catch (err) {
       console.warn("Could not load fallback cards.json:", err);
@@ -987,6 +1108,7 @@ async function syncFromRemote(manual = false) {
         state.cards = mergeCardsWithPending(remoteCards);
         writeJSON(STORAGE_KEYS.CARDS, state.cards);
         renderAll();
+        tryOpenPendingDeepLinkCard();
       }
       setSyncStatus("live");
       if (manual) showToast(t("toastSynced", state.cards.length));
@@ -2610,8 +2732,7 @@ function prioritizeAdhkarByTime(cards, isMorning) {
 }
 
 function getStoryDefinitions() {
-  const hour = new Date().getHours();
-  const isMorning = hour < 15;
+  const isMorning = getCurrentAdhkarPhase() === "morning";
   const unread = state.cards.filter((c) => !isCardRead(c.ID));
   const pool = unread.length >= 5 ? unread : state.cards;
 
@@ -3016,8 +3137,10 @@ function buildCardHTML(card, options = {}) {
        </div>`
     : "";
 
+  const isDeepLinked = state.deepLinkedCardId === card.ID;
+
   return `
-    <article class="wisdom-card ${reflected ? "reflected-today" : ""} ${isSpeaking ? "is-speaking" : ""}" data-card-id="${escapeHTML(card.ID)}">
+    <article class="wisdom-card ${reflected ? "reflected-today" : ""} ${isSpeaking ? "is-speaking" : ""} ${isDeepLinked ? "deep-linked-highlight" : ""}" data-card-id="${escapeHTML(card.ID)}">
       <div class="card-top-flow">
         <div class="card-meta-top">
           <div class="card-badges">
@@ -3128,6 +3251,15 @@ function getFilteredCards() {
 
   // Unread-First sorting: fresh unread cards always surface ahead of previously read cards
   filtered.sort((a, b) => Number(isCardRead(a.ID)) - Number(isCardRead(b.ID)));
+
+  // If opened via ?card=HIK-XXX deep link, keep that shared card pinned right at top
+  if (state.deepLinkedCardId) {
+    const dlIdx = filtered.findIndex((c) => c.ID === state.deepLinkedCardId);
+    if (dlIdx > 0) {
+      const [dlCard] = filtered.splice(dlIdx, 1);
+      filtered.unshift(dlCard);
+    }
+  }
   return filtered;
 }
 
@@ -3497,6 +3629,7 @@ function renderAll() {
   renderHijriAndHeader();
   renderBarakahTime();
   renderAmalStreakHeader();
+  renderPrayerCountdown();
   updateSpeakingUI();
   renderCurrentView();
 }
@@ -3574,6 +3707,9 @@ function closeModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
   el.classList.add("hidden");
+  if (id === "modal-heart-sos") {
+    stopHeartSOSActivity();
+  }
   const anyOpen = document.querySelector(".modal-backdrop:not(.hidden)");
   if (!anyOpen) document.body.style.overflow = "";
 }
@@ -3630,7 +3766,127 @@ function openNoteModal(cardId) {
   setTimeout(() => textarea.focus(), 60);
 }
 
-/* ==================== 1-TAP WHATSAPP STATUS SHARE IMAGE (1080×1920 CANVAS) ==================== */
+/* ==================== 1-TAP WHATSAPP STATUS SHARE IMAGE (3 THEMES + DIRECT LINKS) ==================== */
+const SHARE_THEMES = {
+  emerald: {
+    bg0: "#143D24", bg1: "#0D2818", bg2: "#06150C",
+    lattice: "#D4AF37", latticeAlpha: 0.08,
+    outerBorder: "#D4AF37", innerBorder: "rgba(212, 175, 55, 0.45)",
+    crestText: "rgba(245, 226, 170, 0.9)",
+    sheetBg: "#FBF8F1", sheetBorder: "#D4AF37", sheetInner: "rgba(212, 175, 55, 0.34)",
+    badgeBg: "#0D2818", badgeText: "#F5E2AA",
+    moodBg: "rgba(212, 175, 55, 0.16)", moodBorder: "rgba(212, 175, 55, 0.65)", moodText: "#8C6912",
+    titleInk: "#1A241E", ruleColor: "rgba(212, 175, 55, 0.58)",
+    arBg: "#F4EEE0", arBorder: "rgba(212, 175, 55, 0.42)", arInk: "#14271C",
+    bodyInk: "#1A241E",
+    srcBg: "#F4EEE0", srcBorder: "rgba(212, 175, 55, 0.78)", srcTag: "#8C6912", srcInk: "#1A241E",
+    sealBg: "#0D2818", sealCheck: "#F5E2AA",
+    amalBg: "rgba(212, 175, 55, 0.14)", amalBorder: "rgba(212, 175, 55, 0.58)", amalAccent: "#D4AF37",
+    amalHead: "#8C6912", amalInk: "#1A241E",
+    footerBrand: "#FBF8F1", footerSub: "rgba(212, 175, 55, 0.88)"
+  },
+  midnight: {
+    bg0: "#0B2014", bg1: "#06120B", bg2: "#030905",
+    lattice: "#F2D479", latticeAlpha: 0.09,
+    outerBorder: "#E5C158", innerBorder: "rgba(242, 212, 121, 0.42)",
+    crestText: "#F2D479",
+    sheetBg: "#0F2619", sheetBorder: "#E5C158", sheetInner: "rgba(242, 212, 121, 0.28)",
+    badgeBg: "#D4AF37", badgeText: "#08180F",
+    moodBg: "rgba(242, 212, 121, 0.14)", moodBorder: "rgba(242, 212, 121, 0.55)", moodText: "#F2D479",
+    titleInk: "#FBF8F1", ruleColor: "rgba(242, 212, 121, 0.55)",
+    arBg: "#091910", arBorder: "rgba(242, 212, 121, 0.36)", arInk: "#FCE296",
+    bodyInk: "#E4EFE8",
+    srcBg: "#091910", srcBorder: "rgba(242, 212, 121, 0.65)", srcTag: "#E5C158", srcInk: "#FBF8F1",
+    sealBg: "#D4AF37", sealCheck: "#08180F",
+    amalBg: "rgba(242, 212, 121, 0.11)", amalBorder: "rgba(242, 212, 121, 0.48)", amalAccent: "#F2D479",
+    amalHead: "#F2D479", amalInk: "#F4F7F4",
+    footerBrand: "#F2D479", footerSub: "rgba(228, 239, 232, 0.82)"
+  },
+  parchment: {
+    bg0: "#F6EEDC", bg1: "#EFE3CA", bg2: "#E4D3B0",
+    lattice: "#9A7315", latticeAlpha: 0.09,
+    outerBorder: "#9A7315", innerBorder: "rgba(154, 115, 21, 0.45)",
+    crestText: "#0D2818",
+    sheetBg: "#FFFDF7", sheetBorder: "#B78D1F", sheetInner: "rgba(183, 141, 31, 0.35)",
+    badgeBg: "#0D2818", badgeText: "#F5E2AA",
+    moodBg: "rgba(13, 40, 24, 0.08)", moodBorder: "rgba(13, 40, 24, 0.25)", moodText: "#0D2818",
+    titleInk: "#0D2818", ruleColor: "rgba(183, 141, 31, 0.65)",
+    arBg: "#F7F0DF", arBorder: "rgba(183, 141, 31, 0.45)", arInk: "#0D2818",
+    bodyInk: "#1E2B22",
+    srcBg: "#F7F0DF", srcBorder: "rgba(183, 141, 31, 0.78)", srcTag: "#8C6912", srcInk: "#0D2818",
+    sealBg: "#0D2818", sealCheck: "#F5E2AA",
+    amalBg: "rgba(13, 40, 24, 0.06)", amalBorder: "rgba(183, 141, 31, 0.55)", amalAccent: "#0D2818",
+    amalHead: "#0D2818", amalInk: "#1A241E",
+    footerBrand: "#0D2818", footerSub: "#7A5B10"
+  }
+};
+
+function getActiveShareThemeKey() {
+  const key = state.prefs.shareTheme;
+  return SHARE_THEMES[key] ? key : "emerald";
+}
+
+function buildCardShareUrl(cardId) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("card", cardId);
+  return url.toString();
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function copyCardDirectLink(cardId) {
+  if (!cardId) return;
+  const link = buildCardShareUrl(cardId);
+  await copyTextToClipboard(link);
+  showToast(t("toastLinkCopied"));
+}
+
+function tryOpenPendingDeepLinkCard() {
+  if (!state.pendingDeepLinkCardId || !state.cards.length) return;
+  const target = state.cards.find(
+    (c) => String(c.ID || "").toUpperCase() === state.pendingDeepLinkCardId
+  );
+  if (!target) return;
+
+  state.deepLinkedCardId = target.ID;
+  state.pendingDeepLinkCardId = null;
+  state.statusFilter = "all";
+  state.selectedCategory = "All";
+  state.selectedMood = null;
+  state.searchQuery = "";
+  state.activeReelIndex = 0;
+  syncSearchInputs("");
+  switchView("home");
+  setTimeout(() => {
+    const feed = document.getElementById("feed-container");
+    if (feed) feed.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 60);
+  showToast(t("toastDeepLinkOpened", target.ID));
+}
+
 function wrapCanvasLines(ctx, text, maxWidth) {
   const paragraphs = String(text || "").split(/\n+/);
   const lines = [];
@@ -3673,7 +3929,7 @@ function drawRubElHizb(ctx, cx, cy, size, strokeColor, lineWidth = 2.5) {
   ctx.restore();
 }
 
-async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
+async function renderShareCanvas(card, includeArabic, targetCanvas = null, themeKey = null) {
   const canvas = targetCanvas || document.getElementById("share-canvas");
   if (!canvas) return null;
   const W = 1080;
@@ -3681,12 +3937,12 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
   if (canvas.width !== W) canvas.width = W;
   if (canvas.height !== H) canvas.height = H;
   const ctx = canvas.getContext("2d");
+  const th = SHARE_THEMES[themeKey || getActiveShareThemeKey()] || SHARE_THEMES.emerald;
 
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
 
-  // Respect active EN or SW language on the canvas
   const displayCategory = tCategory(card.Category);
   const displayMood = card.Mood_Tag ? tMood(card.Mood_Tag) : "";
   const displayTitle = getCardTitle(card);
@@ -3696,73 +3952,73 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
   const verifiedTag = t("verifiedSourceTag").toUpperCase();
   const footerSubline = t("shareCanvasFooter");
 
-  // 1. Deep Forest Emerald Vertical Background (1080×1920 WhatsApp Status)
+  // 1. Vertical Background Gradient (1080×1920)
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#143D24");
-  bgGrad.addColorStop(0.5, "#0D2818");
-  bgGrad.addColorStop(1, "#06150C");
+  bgGrad.addColorStop(0, th.bg0);
+  bgGrad.addColorStop(0.5, th.bg1);
+  bgGrad.addColorStop(1, th.bg2);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle geometric Rub el Hizb lattice in emerald background
+  // Subtle geometric Rub el Hizb lattice
   ctx.save();
-  ctx.globalAlpha = 0.08;
+  ctx.globalAlpha = th.latticeAlpha;
   for (let x = 60; x < W; x += 120) {
     for (let y = 60; y < H; y += 120) {
-      drawRubElHizb(ctx, x, y, 44, "#D4AF37", 1.5);
+      drawRubElHizb(ctx, x, y, 44, th.lattice, 1.5);
     }
   }
   ctx.restore();
 
-  // 2. Outer Gold Manuscript Border + Corner Medallions
-  ctx.strokeStyle = "#D4AF37";
+  // 2. Outer Manuscript Border + Corner Medallions
+  ctx.strokeStyle = th.outerBorder;
   ctx.lineWidth = 4.5;
   drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 34);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
+  ctx.strokeStyle = th.innerBorder;
   ctx.lineWidth = 2;
   drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 26);
   ctx.stroke();
 
   const corners = [[80, 80], [W - 80, 80], [80, H - 80], [W - 80, H - 80]];
   for (const [cx, cy] of corners) {
-    drawRubElHizb(ctx, cx, cy, 26, "#D4AF37", 2.4);
+    drawRubElHizb(ctx, cx, cy, 26, th.outerBorder, 2.4);
   }
 
-  // Subtle Top Crest above Parchment
-  ctx.fillStyle = "rgba(245, 226, 170, 0.9)";
+  // Top Crest
+  ctx.fillStyle = th.crestText;
   ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("✦  HIKMAH STASH  ✦", W / 2, 92);
 
-  // 3. Inner Warm Parchment Manuscript Sheet
+  // 3. Inner Sheet
   const sheetX = 76;
   const sheetY = 132;
   const sheetW = W - 152;
-  const sheetH = H - 332; // 1588px vertical canvas for generous typography
+  const sheetH = H - 332;
 
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
-  ctx.shadowBlur = 38;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+  ctx.shadowBlur = 36;
   ctx.shadowOffsetY = 14;
-  ctx.fillStyle = "#FBF8F1";
+  ctx.fillStyle = th.sheetBg;
   drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 32);
   ctx.fill();
   ctx.restore();
 
-  ctx.strokeStyle = "#D4AF37";
+  ctx.strokeStyle = th.sheetBorder;
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 32);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.34)";
+  ctx.strokeStyle = th.sheetInner;
   ctx.lineWidth = 1.4;
   drawRoundedRect(ctx, sheetX + 18, sheetY + 18, sheetW - 36, sheetH - 36, 22);
   ctx.stroke();
 
-  // 4. Category & Mood Pills at Top of Parchment
+  // 4. Category & Mood Pills
   const contentX = sheetX + 64;
   const contentW = sheetW - 128;
   let y = sheetY + 86;
@@ -3770,10 +4026,10 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
   const badgeText = displayCategory.toUpperCase();
   ctx.font = "700 23px 'Plus Jakarta Sans', sans-serif";
   const badgeW = Math.min(contentW, ctx.measureText(badgeText).width + 48);
-  ctx.fillStyle = "#0D2818";
+  ctx.fillStyle = th.badgeBg;
   drawRoundedRect(ctx, contentX, y - 32, badgeW, 50, 25);
   ctx.fill();
-  ctx.fillStyle = "#F5E2AA";
+  ctx.fillStyle = th.badgeText;
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillText(badgeText, contentX + 24, y - 6, badgeW - 48);
@@ -3782,21 +4038,21 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
     const moodW = ctx.measureText(displayMood).width + 42;
     const moodX = contentX + badgeW + 14;
     if (moodX + moodW < contentX + contentW) {
-      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.fillStyle = th.moodBg;
       drawRoundedRect(ctx, moodX, y - 32, moodW, 50, 25);
       ctx.fill();
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+      ctx.strokeStyle = th.moodBorder;
       ctx.lineWidth = 1.6;
       ctx.stroke();
-      ctx.fillStyle = "#8C6912";
+      ctx.fillStyle = th.moodText;
       ctx.fillText(displayMood, moodX + 21, y - 6);
     }
   }
 
   y += 74;
 
-  // 5. Hook Title (Playfair Display)
-  ctx.fillStyle = "#1A241E";
+  // 5. Hook Title
+  ctx.fillStyle = th.titleInk;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   const titleFontSize = displayTitle.length > 68 ? 48 : 56;
@@ -3810,8 +4066,8 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
 
   y += 28;
 
-  // Decorative Gold Rule with Rub el Hizb Star
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.58)";
+  // Decorative Gold Rule with Star
+  ctx.strokeStyle = th.ruleColor;
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(contentX, y);
@@ -3819,11 +4075,11 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
   ctx.moveTo(contentX + contentW * 0.57, y);
   ctx.lineTo(contentX + contentW, y);
   ctx.stroke();
-  drawRubElHizb(ctx, contentX + contentW / 2, y, 18, "#D4AF37", 2.2);
+  drawRubElHizb(ctx, contentX + contentW / 2, y, 18, th.outerBorder, 2.2);
 
   y += 42;
 
-  // 6. Arabic Text (Amiri RTL — preserved in both EN and SW!)
+  // 6. Arabic Text (Amiri RTL)
   const showArabicNow = includeArabic && card.Arabic_Text && card.Arabic_Text.trim();
   if (showArabicNow) {
     ctx.save();
@@ -3832,14 +4088,14 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
     const arLineH = 76;
     const arBoxH = arLines.length * arLineH + 44;
 
-    ctx.fillStyle = "#F4EEE0";
+    ctx.fillStyle = th.arBg;
     drawRoundedRect(ctx, contentX, y, contentW, arBoxH, 20);
     ctx.fill();
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.42)";
+    ctx.strokeStyle = th.arBorder;
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    ctx.fillStyle = "#14271C";
+    ctx.fillStyle = th.arInk;
     ctx.textAlign = "right";
     ctx.direction = "rtl";
     let arY = y + 24;
@@ -3851,13 +4107,13 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
     y += arBoxH + 38;
   }
 
-  // Reserve bottom space inside parchment for Verified Source badge + Today's Amal box
+  // Reserve bottom space for Verified Source + Today's Amal
   const amalReserve = 210;
   const sourceReserve = 96;
   const maxBodyBottom = sheetY + sheetH - amalReserve - sourceReserve - 28;
   const availableBodyH = Math.max(220, maxBodyBottom - y);
 
-  // 7. Body Text (adaptive sizing so EN and SW both fill 1080×1920 cleanly)
+  // 7. Body Text
   let bodyFontSize = showArabicNow ? 34 : 38;
   let bodyLines = [];
   let bodyLineH = bodyFontSize * 1.54;
@@ -3876,7 +4132,7 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
     clippedLines[clippedLines.length - 1] = clippedLines[clippedLines.length - 1].replace(/\s+\S*$/, "") + "…";
   }
 
-  ctx.fillStyle = "#1A241E";
+  ctx.fillStyle = th.bodyInk;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   for (const line of clippedLines) {
@@ -3884,7 +4140,7 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
     y += bodyLineH;
   }
 
-  // 8. Verified Source Badge with Gold Seal Medallion
+  // 8. Verified Source Badge
   const sourceY = sheetY + sheetH - amalReserve - sourceReserve + 2;
   ctx.font = "700 25px 'Plus Jakarta Sans', sans-serif";
   const srcText = card.Source_Ref;
@@ -3893,21 +4149,21 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
   const tagW = ctx.measureText(verifiedTag).width;
   const srcW = Math.min(contentW, Math.max(srcTextW, tagW) + 108);
 
-  ctx.fillStyle = "#F4EEE0";
+  ctx.fillStyle = th.srcBg;
   drawRoundedRect(ctx, contentX, sourceY, srcW, 74, 16);
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.78)";
+  ctx.strokeStyle = th.srcBorder;
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
   const sealCx = contentX + 36;
   const sealCy = sourceY + 37;
-  drawRubElHizb(ctx, sealCx, sealCy, 26, "#D4AF37", 2.8);
-  ctx.fillStyle = "#0D2818";
+  drawRubElHizb(ctx, sealCx, sealCy, 26, th.outerBorder, 2.8);
+  ctx.fillStyle = th.sealBg;
   ctx.beginPath();
   ctx.arc(sealCx, sealCy, 13, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#F5E2AA";
+  ctx.strokeStyle = th.sealCheck;
   ctx.lineWidth = 2.8;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -3919,34 +4175,34 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
 
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#8C6912";
+  ctx.fillStyle = th.srcTag;
   ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(verifiedTag, contentX + 68, sourceY + 14);
 
-  ctx.fillStyle = "#1A241E";
+  ctx.fillStyle = th.srcInk;
   ctx.font = "700 25px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(srcText, contentX + 68, sourceY + 34, contentW - 92);
 
-  // 9. Highlighted "Today's Amal" / "AMALI YA LEO" Box
+  // 9. Today's Amal Box
   const amalY = sheetY + sheetH - amalReserve + 6;
   const amalH = 166;
-  ctx.fillStyle = "rgba(212, 175, 55, 0.14)";
+  ctx.fillStyle = th.amalBg;
   drawRoundedRect(ctx, contentX, amalY, contentW, amalH, 18);
   ctx.fill();
-  ctx.strokeStyle = "rgba(212, 175, 55, 0.58)";
+  ctx.strokeStyle = th.amalBorder;
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = "#D4AF37";
+  ctx.fillStyle = th.amalAccent;
   drawRoundedRect(ctx, contentX, amalY, 9, amalH, 4.5);
   ctx.fill();
 
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#8C6912";
+  ctx.fillStyle = th.amalHead;
   ctx.font = "800 21px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(amalHeading, contentX + 28, amalY + 22);
 
-  ctx.fillStyle = "#1A241E";
+  ctx.fillStyle = th.amalInk;
   ctx.font = "500 25px 'Plus Jakarta Sans', sans-serif";
   const amalLines = wrapCanvasLines(ctx, displayAction, contentW - 56).slice(0, 3);
   let ay = amalY + 56;
@@ -3957,15 +4213,15 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null) {
 
   // 10. Footer Brand Signature ("Hikmah Stash")
   const footerY = H - 118;
-  drawRubElHizb(ctx, W / 2 - 156, footerY, 24, "#D4AF37", 2.4);
-  drawRubElHizb(ctx, W / 2 + 156, footerY, 24, "#D4AF37", 2.4);
-  ctx.fillStyle = "#FBF8F1";
+  drawRubElHizb(ctx, W / 2 - 156, footerY, 24, th.outerBorder, 2.4);
+  drawRubElHizb(ctx, W / 2 + 156, footerY, 24, th.outerBorder, 2.4);
+  ctx.fillStyle = th.footerBrand;
   ctx.font = "700 40px 'Playfair Display', Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("Hikmah Stash", W / 2, footerY - 2);
 
-  ctx.fillStyle = "rgba(212, 175, 55, 0.88)";
+  ctx.fillStyle = th.footerSub;
   ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
   ctx.fillText(footerSubline, W / 2, footerY + 40);
 
@@ -3979,15 +4235,17 @@ function canvasToPngBlob(canvas) {
 async function shareOrDownloadCardBlob(card, blob, preferNative = true) {
   if (!card || !blob) return;
   const langSuffix = getLang() === "sw" ? "-sw" : "";
-  const filename = `hikmah-stash-${card.ID.toLowerCase()}${langSuffix}.png`;
+  const themeSuffix = getActiveShareThemeKey() !== "emerald" ? `-${getActiveShareThemeKey()}` : "";
+  const filename = `hikmah-stash-${card.ID.toLowerCase()}${themeSuffix}${langSuffix}.png`;
   const file = new File([blob], filename, { type: "image/png" });
   const title = getCardTitle(card);
+  const directUrl = buildCardShareUrl(card.ID);
 
   if (preferNative && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
         title: `${title} — Hikmah Stash`,
-        text: `${title}\n\n${card.Source_Ref} • ${t("shareTextSuffix")}`,
+        text: `${title}\n\n${card.Source_Ref} • ${t("shareTextSuffix")}\n${directUrl}`,
         files: [file]
       });
       showToast(t("toastShared"));
@@ -4020,6 +4278,15 @@ async function quickShareCardImage(cardId) {
   await shareOrDownloadCardBlob(card, blob, true);
 }
 
+function syncShareThemeButtons() {
+  const activeKey = getActiveShareThemeKey();
+  document.querySelectorAll("#share-theme-picker .share-theme-btn").forEach((btn) => {
+    const isActive = btn.dataset.shareTheme === activeKey;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
 async function openShareModal(cardId) {
   const card = getCardById(cardId);
   if (!card) return;
@@ -4030,6 +4297,7 @@ async function openShareModal(cardId) {
   const hasArabic = Boolean(card.Arabic_Text && card.Arabic_Text.trim());
   toggleRow.classList.toggle("hidden", !hasArabic);
   checkbox.checked = hasArabic;
+  syncShareThemeButtons();
 
   openModal("modal-share");
   await renderShareCanvas(card, checkbox.checked);
@@ -4045,6 +4313,691 @@ async function triggerShareOrDownload(preferNative) {
   if (!card) return;
   const blob = await exportShareCanvasBlob();
   await shareOrDownloadCardBlob(card, blob, preferNative);
+}
+
+/* ==================== CROSS-DEVICE SYNC (PHONE ↔ IPAD ↔ MACBOOK) ==================== */
+function buildDeviceSyncSnapshot() {
+  return {
+    v: 1,
+    exportedAt: new Date().toISOString(),
+    stashes: state.stashes,
+    notes: state.notes,
+    reflectionsByDate: state.reflectionsByDate,
+    amalsByDate: state.amalsByDate,
+    journeyProgress: state.journeyProgress,
+    srs: state.srs,
+    readCardIds: Array.from(state.readCardIds),
+    barakahSecondsByDate: state.barakahSecondsByDate,
+    dhikrByDate: state.dhikrByDate,
+    storiesSeenByDate: state.storiesSeenByDate,
+    prefs: {
+      theme: state.prefs.theme,
+      lang: state.prefs.lang,
+      feedMode: state.prefs.feedMode,
+      shareTheme: getActiveShareThemeKey()
+    }
+  };
+}
+
+function encodeSyncPayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return "HIKMAH1:" + btoa(binary);
+}
+
+function decodeSyncPayload(rawInput) {
+  const trimmed = String(rawInput || "").trim();
+  if (!trimmed) return null;
+  try {
+    if (trimmed.startsWith("{")) {
+      const parsed = JSON.parse(trimmed);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    }
+    const clean = trimmed.replace(/^HIKMAH1:/i, "").replace(/\s+/g, "");
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function unionArrays(a, b) {
+  return Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
+}
+
+function mergeDateListMap(localMap, incomingMap) {
+  const out = { ...(localMap || {}) };
+  for (const [k, arr] of Object.entries(incomingMap || {})) {
+    out[k] = unionArrays(out[k], arr);
+  }
+  return out;
+}
+
+function applyImportedSyncData(data, smartMerge = true) {
+  if (!data || typeof data !== "object") return false;
+  const hasAny = data.stashes || data.notes || data.reflectionsByDate || data.amalsByDate || data.readCardIds || data.journeyProgress;
+  if (!hasAny) return false;
+
+  if (smartMerge) {
+    if (data.stashes && typeof data.stashes === "object") {
+      const mergedStashes = { ...state.stashes };
+      for (const [folder, ids] of Object.entries(data.stashes)) {
+        mergedStashes[folder] = unionArrays(mergedStashes[folder], ids);
+      }
+      state.stashes = mergedStashes;
+    }
+    if (data.notes && typeof data.notes === "object") {
+      const mergedNotes = { ...state.notes };
+      for (const [id, note] of Object.entries(data.notes)) {
+        if (!note || !note.text) continue;
+        const localTime = Date.parse(mergedNotes[id]?.updatedAt || 0) || 0;
+        const incTime = Date.parse(note.updatedAt || 0) || 0;
+        if (!mergedNotes[id] || incTime >= localTime) mergedNotes[id] = note;
+      }
+      state.notes = mergedNotes;
+    }
+    state.reflectionsByDate = mergeDateListMap(state.reflectionsByDate, data.reflectionsByDate);
+    state.amalsByDate = mergeDateListMap(state.amalsByDate, data.amalsByDate);
+    state.journeyProgress = mergeDateListMap(state.journeyProgress, data.journeyProgress);
+    state.storiesSeenByDate = mergeDateListMap(state.storiesSeenByDate, data.storiesSeenByDate);
+    if (Array.isArray(data.readCardIds)) {
+      data.readCardIds.forEach((id) => state.readCardIds.add(id));
+    }
+    if (data.barakahSecondsByDate && typeof data.barakahSecondsByDate === "object") {
+      for (const [k, secs] of Object.entries(data.barakahSecondsByDate)) {
+        state.barakahSecondsByDate[k] = Math.max(Number(state.barakahSecondsByDate[k] || 0), Number(secs || 0));
+      }
+    }
+    if (data.srs && typeof data.srs === "object") {
+      for (const [id, s] of Object.entries(data.srs)) {
+        if (!state.srs[id] || (s.count || 0) > (state.srs[id].count || 0)) {
+          state.srs[id] = s;
+        }
+      }
+    }
+  } else {
+    state.stashes = (data.stashes && typeof data.stashes === "object") ? data.stashes : structuredClone(DEFAULT_STASHES);
+    state.notes = (data.notes && typeof data.notes === "object") ? data.notes : {};
+    state.reflectionsByDate = data.reflectionsByDate || {};
+    state.amalsByDate = data.amalsByDate || {};
+    state.journeyProgress = data.journeyProgress || {};
+    state.storiesSeenByDate = data.storiesSeenByDate || {};
+    state.srs = data.srs || {};
+    state.barakahSecondsByDate = data.barakahSecondsByDate || {};
+    state.dhikrByDate = data.dhikrByDate || {};
+    state.readCardIds = new Set(Array.isArray(data.readCardIds) ? data.readCardIds : []);
+  }
+
+  writeJSON(STORAGE_KEYS.STASHES, state.stashes);
+  writeJSON(STORAGE_KEYS.NOTES, state.notes);
+  writeJSON(STORAGE_KEYS.REFLECTIONS, state.reflectionsByDate);
+  writeJSON(STORAGE_KEYS.AMALS, state.amalsByDate);
+  writeJSON(STORAGE_KEYS.JOURNEYS, state.journeyProgress);
+  writeJSON(STORAGE_KEYS.STORIES_SEEN, state.storiesSeenByDate);
+  writeJSON(STORAGE_KEYS.SRS, state.srs);
+  writeJSON(STORAGE_KEYS.BARAKAH_TIME, state.barakahSecondsByDate);
+  writeJSON(STORAGE_KEYS.DHIKR, state.dhikrByDate);
+  writeJSON(STORAGE_KEYS.READ_CARDS, Array.from(state.readCardIds));
+
+  renderAll();
+  return true;
+}
+
+function openDeviceSyncModal() {
+  setHeaderMenuOpen(false);
+  const code = encodeSyncPayload(buildDeviceSyncSnapshot());
+  const exportBox = document.getElementById("sync-export-code");
+  const importBox = document.getElementById("sync-import-code");
+  if (exportBox) exportBox.value = code;
+  if (importBox) importBox.value = "";
+
+  const statsEl = document.getElementById("sync-stats-summary");
+  if (statsEl) {
+    const stashedCount = getAllStashedCardIds().size;
+    const notesCount = Object.keys(state.notes).filter((id) => state.notes[id]?.text?.trim()).length;
+    const streak = calculateAmalStreak();
+    const readCount = state.readCardIds.size;
+    statsEl.innerHTML = [
+      `🔖 ${stashedCount}`,
+      `✎ ${notesCount}`,
+      `🔥 ${streak}d`,
+      `✓ ${readCount}`
+    ].map((lbl) => `<span class="sync-stat-chip">${escapeHTML(lbl)}</span>`).join("");
+  }
+  openModal("modal-device-sync");
+}
+
+/* ==================== PRAYER-TIME-AWARE COMPANION (ALADHAN FREE API) ==================== */
+const TIMEZONE_CITY_MAP = {
+  "Africa/Dar_es_Salaam": { city: "Dar es Salaam", country: "Tanzania" },
+  "Africa/Nairobi": { city: "Nairobi", country: "Kenya" },
+  "Africa/Kampala": { city: "Kampala", country: "Uganda" },
+  "Africa/Mogadishu": { city: "Mogadishu", country: "Somalia" },
+  "Africa/Cairo": { city: "Cairo", country: "Egypt" },
+  "Africa/Lagos": { city: "Lagos", country: "Nigeria" },
+  "Africa/Johannesburg": { city: "Johannesburg", country: "South Africa" },
+  "Asia/Riyadh": { city: "Makkah", country: "Saudi Arabia" },
+  "Asia/Dubai": { city: "Dubai", country: "United Arab Emirates" },
+  "Asia/Qatar": { city: "Doha", country: "Qatar" },
+  "Asia/Kuala_Lumpur": { city: "Kuala Lumpur", country: "Malaysia" },
+  "Asia/Jakarta": { city: "Jakarta", country: "Indonesia" },
+  "Asia/Karachi": { city: "Karachi", country: "Pakistan" },
+  "Europe/London": { city: "London", country: "United Kingdom" },
+  "Europe/Istanbul": { city: "Istanbul", country: "Turkey" },
+  "America/New_York": { city: "New York", country: "United States" },
+  "America/Chicago": { city: "Chicago", country: "United States" },
+  "America/Toronto": { city: "Toronto", country: "Canada" },
+  "America/Los_Angeles": { city: "Los Angeles", country: "United States" }
+};
+
+function guessLocationFromTimezone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (TIMEZONE_CITY_MAP[tz]) return TIMEZONE_CITY_MAP[tz];
+  } catch {}
+  return { city: "Makkah", country: "Saudi Arabia" };
+}
+
+function getSavedPrayerLocation() {
+  const saved = readJSON(STORAGE_KEYS.PRAYER_LOC, null);
+  if (saved && (saved.mode === "gps" || (saved.city && saved.country))) return saved;
+  const guessed = guessLocationFromTimezone();
+  return { mode: "city", city: guessed.city, country: guessed.country };
+}
+
+function cleanAlAdhanTime(raw) {
+  const m = String(raw || "").match(/(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : "";
+}
+
+function timeStrToMinutes(hhmm) {
+  const m = String(hhmm || "").match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function getCurrentAdhkarPhase() {
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const timings = state.prayerTimes?.timings;
+  if (timings) {
+    const fajr = timeStrToMinutes(timings.Fajr);
+    const asr = timeStrToMinutes(timings.Asr);
+    if (fajr !== null && asr !== null) {
+      return nowMins >= fajr && nowMins < asr ? "morning" : "evening";
+    }
+  }
+  return now.getHours() < 15 ? "morning" : "evening";
+}
+
+function computeNextPrayer(timings) {
+  if (!timings) return null;
+  const order = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  for (const name of order) {
+    const mins = timeStrToMinutes(timings[name]);
+    if (mins !== null && mins > nowMins) {
+      return { name, time: timings[name], diffMins: mins - nowMins };
+    }
+  }
+  const fajrMins = timeStrToMinutes(timings.Fajr);
+  if (fajrMins !== null) {
+    return { name: "Fajr", time: timings.Fajr, diffMins: 24 * 60 - nowMins + fajrMins };
+  }
+  return null;
+}
+
+function formatDurationShort(totalMins) {
+  const h = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${Math.max(1, m)}m`;
+}
+
+function renderPrayerCountdown() {
+  const textEl = document.getElementById("prayer-countdown-text");
+  const jumuahChip = document.getElementById("prayer-jumuah-chip");
+  if (!textEl) return;
+
+  const isFriday = new Date().getDay() === 5;
+  if (jumuahChip) jumuahChip.classList.toggle("hidden", !isFriday);
+
+  const timings = state.prayerTimes?.timings;
+  const next = computeNextPrayer(timings);
+  if (next) {
+    textEl.textContent = t("prayerNextIn", next.name, formatDurationShort(next.diffMins));
+  } else {
+    const loc = getSavedPrayerLocation();
+    textEl.textContent = loc.city ? `${loc.city} • Salah` : "Prayer Times";
+  }
+}
+
+function renderPrayerModalContent() {
+  const locEl = document.getElementById("prayer-location-label");
+  const gridEl = document.getElementById("prayer-times-grid");
+  const phaseEl = document.getElementById("prayer-adhkar-phase");
+  const cityInput = document.getElementById("prayer-city-input");
+  const countryInput = document.getElementById("prayer-country-input");
+
+  const loc = getSavedPrayerLocation();
+  if (locEl) locEl.textContent = state.prayerTimes?.locationLabel || (loc.city ? `${loc.city}, ${loc.country}` : "Local GPS");
+  if (cityInput && loc.city) cityInput.value = loc.city;
+  if (countryInput && loc.country) countryInput.value = loc.country;
+
+  const timings = state.prayerTimes?.timings;
+  const next = computeNextPrayer(timings);
+  const names = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  if (gridEl) {
+    gridEl.innerHTML = names.map((name) => {
+      const val = timings?.[name] || "--:--";
+      const isNext = next && next.name === name;
+      return `
+        <div class="prayer-time-card ${isNext ? "next-up" : ""}">
+          <span class="prayer-time-name">${name}</span>
+          <span class="prayer-time-val">${escapeHTML(val)}</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  if (phaseEl) {
+    const isMorning = getCurrentAdhkarPhase() === "morning";
+    const isFriday = new Date().getDay() === 5;
+    phaseEl.textContent = (isMorning ? t("prayerPhaseMorning") : t("prayerPhaseEvening")) + (isFriday ? t("prayerJumuahTip") : "");
+  }
+}
+
+async function fetchPrayerTimesForToday(forceRefresh = false) {
+  const today = todayKey();
+  const loc = getSavedPrayerLocation();
+  const locKey = loc.mode === "gps"
+    ? `gps:${Number(loc.lat).toFixed(2)},${Number(loc.lon).toFixed(2)}`
+    : `city:${loc.city}|${loc.country}`;
+
+  if (!forceRefresh) {
+    const cached = readJSON(STORAGE_KEYS.PRAYER_CACHE, null);
+    if (cached && cached.dateKey === today && cached.locKey === locKey && cached.timings) {
+      state.prayerTimes = cached;
+      renderPrayerCountdown();
+      renderStoryRings();
+      return;
+    }
+  }
+
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const yyyy = now.getFullYear();
+  const dateParam = `${dd}-${mm}-${yyyy}`;
+
+  const url = loc.mode === "gps"
+    ? `https://api.aladhan.com/v1/timings/${dateParam}?latitude=${encodeURIComponent(loc.lat)}&longitude=${encodeURIComponent(loc.lon)}&method=3`
+    : `https://api.aladhan.com/v1/timingsByCity/${dateParam}?city=${encodeURIComponent(loc.city)}&country=${encodeURIComponent(loc.country)}&method=3`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    const rawT = payload?.data?.timings;
+    if (!rawT) throw new Error("No timings");
+
+    const timings = {
+      Fajr: cleanAlAdhanTime(rawT.Fajr),
+      Dhuhr: cleanAlAdhanTime(rawT.Dhuhr),
+      Asr: cleanAlAdhanTime(rawT.Asr),
+      Maghrib: cleanAlAdhanTime(rawT.Maghrib),
+      Isha: cleanAlAdhanTime(rawT.Isha)
+    };
+    const label = loc.mode === "gps"
+      ? (payload?.data?.meta?.timezone?.replace(/_/g, " ") || "Your Location")
+      : `${loc.city}, ${loc.country}`;
+
+    state.prayerTimes = { dateKey: today, locKey, locationLabel: label, timings };
+    writeJSON(STORAGE_KEYS.PRAYER_CACHE, state.prayerTimes);
+    renderPrayerCountdown();
+    renderStoryRings();
+    const modal = document.getElementById("modal-prayer");
+    if (modal && !modal.classList.contains("hidden")) renderPrayerModalContent();
+  } catch (err) {
+    clearTimeout(timer);
+    console.warn("AlAdhan prayer times fetch skipped:", err);
+    renderPrayerCountdown();
+  }
+}
+
+function startPrayerTimeCompanion() {
+  fetchPrayerTimesForToday(false);
+  if (state.prayerCountdownTimer) clearInterval(state.prayerCountdownTimer);
+  state.prayerCountdownTimer = setInterval(() => {
+    renderPrayerCountdown();
+  }, 30000);
+}
+
+/* ==================== "HEART SOS" 60-SECOND CALM MODE ==================== */
+const HEART_SOS_PROTOCOLS = {
+  anxious: {
+    emoji: "🌊",
+    label: { en: "Anxious", sw: "Wasiwasi" },
+    sub: { en: "Racing thoughts & worry", sw: "Mawazo mengi na hofu" },
+    ayah: {
+      surah: 13, ayah: 28,
+      arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+      en: "Unquestionably, by the remembrance of Allah do hearts find rest.",
+      sw: "Hakika kwa kumkumbuka Allah nyoyo hutulia.",
+      ref: "Surah Ar-Ra'd 13:28"
+    },
+    dua: {
+      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ",
+      translit: "Allahumma inni a'udhu bika minal-hammi wal-hazan.",
+      en: "O Allah, I seek refuge in You from anxiety and sorrow.",
+      sw: "Ee Allah, najikinga Kwako kutokana na wasiwasi na huzuni.",
+      ref: "Sahih al-Bukhari 6369"
+    },
+    dhikr: {
+      arabic: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+      translit: "Hasbunallahu wa ni'mal-Wakil",
+      en: "Allah is sufficient for us, and He is the best Disposer of affairs.",
+      sw: "Allah anatutosha, Naye ni Mlinzi bora kabisa.",
+      target: 7
+    }
+  },
+  angry: {
+    emoji: "🔥",
+    label: { en: "Angry", sw: "Hasira" },
+    sub: { en: "Heat rising, need restraint", sw: "Hasira inapanda, hitaji utulivu" },
+    ayah: {
+      surah: 3, ayah: 134,
+      arabic: "وَالْكَاظِمِينَ الْغَيْظَ وَالْعَافِينَ عَنِ النَّاسِ ۗ وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ",
+      en: "Those who restrain anger and pardon the people — and Allah loves the doers of good.",
+      sw: "Wanaozuia hasira na kuwasamehe watu — na Allah huwapenda wafanyao wema.",
+      ref: "Surah Ali 'Imran 3:134"
+    },
+    dua: {
+      arabic: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+      translit: "A'udhu billahi minash-shaytanir-rajim.",
+      en: "I seek refuge in Allah from the accursed Shaytan. (Sit down if standing, and take a cool breath.)",
+      sw: "Najikinga kwa Allah kutokana na Shetani aliyelaaniwa. (Keti chini ikiwa umesimama na pumua kwa utulivu.)",
+      ref: "Sahih al-Bukhari 3282"
+    },
+    dhikr: {
+      arabic: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ",
+      translit: "Astaghfirullaha al-'Azim",
+      en: "I seek the forgiveness of Allah the Almighty.",
+      sw: "Naomba msamaha kwa Allah Aliye Mkuu.",
+      target: 7
+    }
+  },
+  overwhelmed: {
+    emoji: "⛰️",
+    label: { en: "Overwhelmed", sw: "Kulemewa" },
+    sub: { en: "Heavy burden & pressure", sw: "Mzigo mzito na shinikizo" },
+    ayah: {
+      surah: 94, ayah: 5,
+      arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+      en: "For indeed, with every hardship comes ease.",
+      sw: "Basi hakika pamoja na uzito upo wepesi.",
+      ref: "Surah Ash-Sharh 94:5"
+    },
+    dua: {
+      arabic: "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
+      translit: "La ilaha illa Anta Subhanaka inni kuntu minaz-zalimin.",
+      en: "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+      sw: "Hapana mola ila Wewe, Umetakasika; hakika mimi nilikuwa miongoni mwa madhalimu.",
+      ref: "Surah Al-Anbiya 21:87"
+    },
+    dhikr: {
+      arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+      translit: "La hawla wa la quwwata illa billah",
+      en: "There is no power nor strength except through Allah.",
+      sw: "Hapana uwezo wala nguvu ila kwa msaada wa Allah.",
+      target: 7
+    }
+  },
+  low_iman: {
+    emoji: "🕯️",
+    label: { en: "Low Iman", sw: "Imani Chini" },
+    sub: { en: "Feeling distant or numb", sw: "Kujihisi mbali au uchovu wa roho" },
+    ayah: {
+      surah: 39, ayah: 53,
+      arabic: "قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ",
+      en: "Say, O My servants who have transgressed against themselves: do not despair of the mercy of Allah.",
+      sw: "Sema: Enyi waja Wangu waliojidhulumu nafsi zao! Msikate tamaa na rehema ya Allah.",
+      ref: "Surah Az-Zumar 39:53"
+    },
+    dua: {
+      arabic: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ",
+      translit: "Ya Muqallibal-qulub, thabbit qalbi 'ala dinik.",
+      en: "O Turner of hearts, make my heart steadfast upon Your religion.",
+      sw: "Ee Mgeuzaji wa nyoyo, thibitisha moyo wangu juu ya dini Yako.",
+      ref: "Jami' at-Tirmidhi 2140"
+    },
+    dhikr: {
+      arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      translit: "SubhanAllahi wa bihamdihi",
+      en: "Glory be to Allah and praise Him.",
+      sw: "Ametakasika Allah na sifa njema zote ni Zake.",
+      target: 7
+    }
+  },
+  grief: {
+    emoji: "🌧️",
+    label: { en: "Grief", sw: "Huzuni" },
+    sub: { en: "Loss, heartache & tears", sw: "Msiba, maumivu ya moyo" },
+    ayah: {
+      surah: 2, ayah: 156,
+      arabic: "الَّذِينَ إِذَا أَصَابَتْهُم مُّصِيبَةٌ قَالُوا إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+      en: "Who, when disaster strikes them, say: Indeed we belong to Allah, and indeed to Him we will return.",
+      sw: "Ambao uwafikapo msiba husema: Hakika sisi ni wa Allah, na kwake Yeye tutarejea.",
+      ref: "Surah Al-Baqarah 2:156"
+    },
+    dua: {
+      arabic: "اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+      translit: "Allahumma'jurni fi musibati wakhluf li khayran minha.",
+      en: "O Allah, reward me in my affliction and replace it for me with something better.",
+      sw: "Ee Allah, nilipe ujira katika msiba wangu na unibadilishie kilicho bora kuliko hiki.",
+      ref: "Sahih Muslim 918"
+    },
+    dhikr: {
+      arabic: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+      translit: "Ya Hayyu Ya Qayyum, bi-rahmatika astaghith",
+      en: "O Ever-Living, O Sustainer, in Your mercy I seek relief.",
+      sw: "Ee Uliye Hai, Msimamizi wa yote, kwa rehema Yako naomba msaada.",
+      target: 7
+    }
+  }
+};
+
+function stopHeartSOSActivity() {
+  if (state.sosState.breathTimer) {
+    clearInterval(state.sosState.breathTimer);
+    state.sosState.breathTimer = null;
+  }
+  if (state.sosState.audioPlaying) {
+    state.sosState.audioPlaying = false;
+    stopSpeech(false);
+  }
+}
+
+function openHeartSOSModal() {
+  setHeaderMenuOpen(false);
+  stopHeartSOSActivity();
+  state.sosState = { moodKey: null, step: 0, dhikrCount: 0, breathTimer: null, breathPhaseIdx: 0, audioPlaying: false };
+  renderHeartSOSStage();
+  openModal("modal-heart-sos");
+}
+
+function startSOSBreathingLoop() {
+  if (state.sosState.breathTimer) clearInterval(state.sosState.breathTimer);
+  const phases = [
+    { cls: "inhale", key: "sosBreathInhale", secs: 4 },
+    { cls: "hold", key: "sosBreathHold", secs: 2 },
+    { cls: "exhale", key: "sosBreathExhale", secs: 4 }
+  ];
+  let phaseIdx = 0;
+  let remaining = phases[0].secs;
+
+  const paint = () => {
+    const orb = document.getElementById("sos-breath-orb");
+    const phaseEl = document.getElementById("sos-breath-phase");
+    const countEl = document.getElementById("sos-breath-count");
+    if (!orb || !phaseEl || !countEl) return;
+    const p = phases[phaseIdx];
+    orb.className = `sos-breath-orb ${p.cls}`;
+    phaseEl.textContent = t(p.key);
+    countEl.textContent = `${remaining}s`;
+  };
+
+  setTimeout(paint, 40);
+  state.sosState.breathTimer = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      remaining = phases[phaseIdx].secs;
+    }
+    paint();
+  }, 1000);
+}
+
+async function toggleSOSAyahRecitation() {
+  const proto = HEART_SOS_PROTOCOLS[state.sosState.moodKey];
+  if (!proto) return;
+
+  if (state.sosState.audioPlaying) {
+    state.sosState.audioPlaying = false;
+    stopSpeech(false);
+    const btn = document.getElementById("btn-sos-play-ayah");
+    if (btn) btn.textContent = t("sosBtnPlayAyah");
+    return;
+  }
+
+  stopSpeech(false);
+  const sessionId = state.speechSessionId;
+  state.sosState.audioPlaying = true;
+  const btn = document.getElementById("btn-sos-play-ayah");
+  if (btn) btn.textContent = t("sosBtnPlayingAyah");
+
+  const url = await fetchQuranAudioUrl(proto.ayah.surah, proto.ayah.ayah);
+  if (state.speechSessionId !== sessionId || !state.sosState.audioPlaying) return;
+  if (url) {
+    await playHtmlAudioSession(url, sessionId);
+  }
+  state.sosState.audioPlaying = false;
+  const btnAfter = document.getElementById("btn-sos-play-ayah");
+  if (btnAfter) btnAfter.textContent = t("sosBtnPlayAyah");
+}
+
+function renderHeartSOSStage() {
+  const stage = document.getElementById("sos-stage");
+  const dots = document.getElementById("sos-step-dots");
+  if (!stage) return;
+  const lang = getLang();
+  const { moodKey, step, dhikrCount } = state.sosState;
+
+  if (dots) {
+    dots.classList.toggle("hidden", step === 0);
+    dots.querySelectorAll("[data-sos-step-dot]").forEach((d) => {
+      const n = Number(d.dataset.sosStepDot);
+      d.classList.toggle("active", n === step);
+      d.classList.toggle("done", n < step);
+    });
+  }
+
+  if (step === 0 || !HEART_SOS_PROTOCOLS[moodKey]) {
+    stopHeartSOSActivity();
+    stage.innerHTML = `
+      <p class="sos-intro">${escapeHTML(t("sosIntro"))}</p>
+      <div class="sos-mood-grid">
+        ${Object.entries(HEART_SOS_PROTOCOLS).map(([key, p]) => `
+          <button type="button" class="sos-mood-btn" data-sos-mood="${escapeHTML(key)}">
+            <span class="sos-mood-emoji">${p.emoji}</span>
+            <span class="sos-mood-label">${escapeHTML(p.label[lang] || p.label.en)}</span>
+            <span class="sos-mood-sub">${escapeHTML(p.sub[lang] || p.sub.en)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    return;
+  }
+
+  const proto = HEART_SOS_PROTOCOLS[moodKey];
+
+  if (step === 1) {
+    stage.innerHTML = `
+      <div class="sos-breath-wrap">
+        <div id="sos-breath-orb" class="sos-breath-orb">
+          <span id="sos-breath-phase" class="sos-breath-phase">${escapeHTML(t("sosBreathInhale"))}</span>
+          <span id="sos-breath-count" class="sos-breath-count">4s</span>
+        </div>
+        <p class="sos-intro">${escapeHTML(t("sosBreathSub"))}</p>
+      </div>
+      <div class="sos-footer-actions">
+        <button type="button" class="btn-outline-gold" data-sos-goto="0">${escapeHTML(t("sosBtnChangeMood"))}</button>
+        <button type="button" class="btn-solid-gold" data-sos-goto="2">${escapeHTML(t("sosBtnToAyah"))}</button>
+      </div>
+    `;
+    startSOSBreathingLoop();
+    return;
+  }
+
+  if (step === 2) {
+    if (state.sosState.breathTimer) {
+      clearInterval(state.sosState.breathTimer);
+      state.sosState.breathTimer = null;
+    }
+    stage.innerHTML = `
+      <div class="sos-verse-card">
+        <p class="sos-arabic" dir="rtl" lang="ar">${escapeHTML(proto.ayah.arabic)}</p>
+        <p class="sos-translation">${escapeHTML(proto.ayah[lang] || proto.ayah.en)}</p>
+        <span class="sos-ref">✦ ${escapeHTML(proto.ayah.ref)}</span>
+        <button type="button" id="btn-sos-play-ayah" class="btn-solid-gold" data-sos-action="play-ayah">
+          ${escapeHTML(state.sosState.audioPlaying ? t("sosBtnPlayingAyah") : t("sosBtnPlayAyah"))}
+        </button>
+      </div>
+      <div class="sos-dua-box">
+        <span class="sos-dua-label">${escapeHTML(t("sosDuaHeading"))}</span>
+        <p class="sos-arabic" dir="rtl" lang="ar" style="font-size:1.38rem;">${escapeHTML(proto.dua.arabic)}</p>
+        <p class="sos-translit">${escapeHTML(proto.dua.translit)}</p>
+        <p class="sos-translation">${escapeHTML(proto.dua[lang] || proto.dua.en)}</p>
+        <span class="sos-ref">${escapeHTML(proto.dua.ref)}</span>
+      </div>
+      <div class="sos-footer-actions">
+        <button type="button" class="btn-outline-gold" data-sos-goto="1">← ${escapeHTML(t("storyPrev"))}</button>
+        <button type="button" class="btn-solid-gold" data-sos-goto="3">${escapeHTML(t("sosBtnToDhikr"))}</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Step 3: Tap-to-Count Calming Dhikr
+  const target = proto.dhikr.target;
+  const done = dhikrCount >= target;
+  stage.innerHTML = `
+    <div class="sos-dhikr-wrap">
+      <p class="sos-arabic" dir="rtl" lang="ar">${escapeHTML(proto.dhikr.arabic)}</p>
+      <p class="sos-translit">${escapeHTML(proto.dhikr.translit)}</p>
+      <p class="sos-translation">${escapeHTML(proto.dhikr[lang] || proto.dhikr.en)}</p>
+      <button type="button" class="sos-dhikr-tap-btn ${done ? "done" : ""}" data-sos-action="dhikr-tap">
+        <span>${done ? `✓ ${target}` : `${dhikrCount} / ${target}`}</span>
+        <span class="sos-dhikr-sub">${escapeHTML(done ? "Sakinah ✦" : t("sosDhikrTapHint"))}</span>
+      </button>
+      ${done ? `<p class="sos-intro" style="color:#FCE296;font-weight:700;">${escapeHTML(t("sosDhikrDoneTitle"))}</p>` : ""}
+    </div>
+    <div class="sos-footer-actions">
+      <button type="button" class="btn-outline-gold" data-sos-goto="0">${escapeHTML(t("sosBtnChangeMood"))}</button>
+      <button type="button" class="btn-solid-gold" data-close-modal="modal-heart-sos">${escapeHTML(t("sosBtnBackHome"))}</button>
+    </div>
+  `;
 }
 
 /* ==================== EVENT WIRING ==================== */
@@ -4314,7 +5267,7 @@ function bindEvents() {
       else if (action === "reflect") toggleCardReflected(cardId);
       else if (action === "stash") openStashModal(cardId);
       else if (action === "note") openNoteModal(cardId);
-      else if (action === "share") quickShareCardImage(cardId);
+      else if (action === "share") openShareModal(cardId);
     }
   };
 
@@ -4557,7 +5510,20 @@ function bindEvents() {
     showToast(t("toastNoteDeleted"));
   });
 
-  // Share Modal Controls
+  // Share Modal Controls (3 Themes + Include Arabic + Native Share + PNG Download + Direct Link)
+  document.getElementById("share-theme-picker")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-share-theme]");
+    if (!btn) return;
+    const nextTheme = btn.dataset.shareTheme;
+    if (!SHARE_THEMES[nextTheme]) return;
+    state.prefs.shareTheme = nextTheme;
+    writeJSON(STORAGE_KEYS.PREFS, state.prefs);
+    syncShareThemeButtons();
+    const card = getCardById(state.shareModalCardId);
+    const includeArabic = document.getElementById("share-include-arabic").checked;
+    if (card) renderShareCanvas(card, includeArabic);
+  });
+
   document.getElementById("share-include-arabic").addEventListener("change", (e) => {
     const card = getCardById(state.shareModalCardId);
     if (card) renderShareCanvas(card, e.target.checked);
@@ -4565,6 +5531,158 @@ function bindEvents() {
 
   document.getElementById("btn-share-native").addEventListener("click", () => triggerShareOrDownload(true));
   document.getElementById("btn-share-download").addEventListener("click", () => triggerShareOrDownload(false));
+  document.getElementById("btn-share-copy-link")?.addEventListener("click", () => {
+    if (state.shareModalCardId) copyCardDirectLink(state.shareModalCardId);
+  });
+
+  // Cross-Device Sync Controls (Phone ↔ iPad ↔ Desktop)
+  document.getElementById("btn-open-device-sync")?.addEventListener("click", openDeviceSyncModal);
+
+  document.getElementById("btn-copy-sync-code")?.addEventListener("click", async () => {
+    const code = document.getElementById("sync-export-code")?.value || "";
+    if (!code) return;
+    await copyTextToClipboard(code);
+    showToast(t("toastSyncCodeCopied"));
+  });
+
+  document.getElementById("btn-download-sync-file")?.addEventListener("click", () => {
+    const snapshot = buildDeviceSyncSnapshot();
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hikmah-stash-backup-${todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    showToast(t("toastSyncDownloaded"));
+  });
+
+  document.getElementById("btn-apply-sync-code")?.addEventListener("click", () => {
+    const raw = document.getElementById("sync-import-code")?.value || "";
+    const smartMerge = Boolean(document.getElementById("sync-merge-checkbox")?.checked);
+    const parsed = decodeSyncPayload(raw);
+    if (!parsed || !applyImportedSyncData(parsed, smartMerge)) {
+      showToast(t("toastSyncInvalid"));
+      return;
+    }
+    const stashedCount = getAllStashedCardIds().size;
+    const notesCount = Object.keys(state.notes).filter((id) => state.notes[id]?.text?.trim()).length;
+    closeModal("modal-device-sync");
+    showToast(t("toastSyncRestored", stashedCount, notesCount));
+  });
+
+  document.getElementById("btn-import-sync-file")?.addEventListener("click", () => {
+    document.getElementById("sync-file-input")?.click();
+  });
+
+  document.getElementById("sync-file-input")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const smartMerge = Boolean(document.getElementById("sync-merge-checkbox")?.checked);
+    const parsed = decodeSyncPayload(text);
+    e.target.value = "";
+    if (!parsed || !applyImportedSyncData(parsed, smartMerge)) {
+      showToast(t("toastSyncInvalid"));
+      return;
+    }
+    const stashedCount = getAllStashedCardIds().size;
+    const notesCount = Object.keys(state.notes).filter((id) => state.notes[id]?.text?.trim()).length;
+    closeModal("modal-device-sync");
+    showToast(t("toastSyncRestored", stashedCount, notesCount));
+  });
+
+  // Prayer-Time-Aware Companion Controls
+  document.getElementById("btn-prayer-pill")?.addEventListener("click", () => {
+    renderPrayerModalContent();
+    openModal("modal-prayer");
+  });
+
+  document.getElementById("btn-prayer-gps")?.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showToast(t("toastPrayerGPSDenied"));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const loc = { mode: "gps", lat: pos.coords.latitude, lon: pos.coords.longitude };
+        writeJSON(STORAGE_KEYS.PRAYER_LOC, loc);
+        await fetchPrayerTimesForToday(true);
+        renderPrayerModalContent();
+        showToast(t("toastPrayerUpdated", state.prayerTimes?.locationLabel || "GPS"));
+      },
+      () => showToast(t("toastPrayerGPSDenied")),
+      { timeout: 8000 }
+    );
+  });
+
+  document.getElementById("form-prayer-city")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const city = document.getElementById("prayer-city-input")?.value.trim();
+    const country = document.getElementById("prayer-country-input")?.value.trim();
+    if (!city || !country) return;
+    writeJSON(STORAGE_KEYS.PRAYER_LOC, { mode: "city", city, country });
+    await fetchPrayerTimesForToday(true);
+    renderPrayerModalContent();
+    showToast(t("toastPrayerUpdated", `${city}, ${country}`));
+  });
+
+  // "Heart SOS" 60-Second Calm Mode Controls
+  document.getElementById("btn-open-heart-sos")?.addEventListener("click", openHeartSOSModal);
+  document.getElementById("btn-menu-heart-sos")?.addEventListener("click", openHeartSOSModal);
+
+  document.getElementById("sos-stage")?.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest("[data-close-modal]");
+    if (closeBtn) {
+      closeModal(closeBtn.dataset.closeModal);
+      return;
+    }
+
+    const moodBtn = e.target.closest("[data-sos-mood]");
+    if (moodBtn) {
+      state.sosState.moodKey = moodBtn.dataset.sosMood;
+      state.sosState.step = 1;
+      state.sosState.dhikrCount = 0;
+      renderHeartSOSStage();
+      return;
+    }
+
+    const gotoBtn = e.target.closest("[data-sos-goto]");
+    if (gotoBtn) {
+      const nextStep = Number(gotoBtn.dataset.sosGoto);
+      if (state.sosState.audioPlaying) {
+        state.sosState.audioPlaying = false;
+        stopSpeech(false);
+      }
+      state.sosState.step = nextStep;
+      renderHeartSOSStage();
+      return;
+    }
+
+    const actionBtn = e.target.closest("[data-sos-action]");
+    if (actionBtn) {
+      const act = actionBtn.dataset.sosAction;
+      if (act === "play-ayah") {
+        toggleSOSAyahRecitation();
+      } else if (act === "dhikr-tap") {
+        const proto = HEART_SOS_PROTOCOLS[state.sosState.moodKey];
+        if (!proto) return;
+        const target = proto.dhikr.target;
+        const prev = state.sosState.dhikrCount;
+        const next = Math.min(target, prev + 1);
+        state.sosState.dhikrCount = next;
+        if (next === target && prev < target) {
+          if (navigator.vibrate) try { navigator.vibrate([25, 40, 35]); } catch {}
+          playDhikrCompletionChime();
+        } else if (navigator.vibrate) {
+          try { navigator.vibrate(15); } catch {}
+        }
+        renderHeartSOSStage();
+      }
+    }
+  });
 
   // Modal Close Buttons & Backdrop Clicks & Escape Key
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -4646,6 +5764,12 @@ function registerServiceWorker() {
 
 /* ==================== BOOTSTRAP ==================== */
 document.addEventListener("DOMContentLoaded", () => {
+  // Detect shareable direct card deep link (?card=HIK-042)
+  const cardParam = new URLSearchParams(window.location.search).get("card");
+  if (cardParam && cardParam.trim()) {
+    state.pendingDeepLinkCardId = cardParam.trim().toUpperCase();
+  }
+
   loadPersistedUserState();
   applyThemeAndPrefs();
   applyStaticTranslations();
@@ -4654,6 +5778,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHijriAndHeader();
   renderAmalStreakHeader();
   startBarakahTimeTracker();
+  startPrayerTimeCompanion();
   loadAudioManifest();
   if (supportsSpeech()) {
     window.speechSynthesis.getVoices();

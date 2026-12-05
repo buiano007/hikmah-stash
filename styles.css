@@ -4025,3 +4025,680 @@ body {
   100% { opacity: 0; transform: scale(1.75); }
 }
 
+
+
+/* ==========================================================================
+   V7 SUITE: PRAYER COMPANION, HEART SOS 60s CALM MODE, DEVICE SYNC & SHARE THEMES
+   ========================================================================== */
+.companion-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.prayer-countdown-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: rgba(15, 42, 26, 0.86);
+  color: var(--text-light);
+  font-size: 0.74rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  overflow: hidden;
+  text-align: left;
+}
+
+.prayer-countdown-pill:hover {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.prayer-pill-icon {
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.prayer-pill-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #F4E9C9;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-jumuah-chip {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.22);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #FCE296;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.heart-sos-pill {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.52);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(20, 61, 36, 0.92));
+  color: #FCE296;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: all 0.18s ease;
+}
+
+.heart-sos-pill:hover {
+  transform: translateY(-1px);
+  border-color: #F2D479;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.34), rgba(20, 61, 36, 0.96));
+}
+
+.menu-sync-chip {
+  border-color: rgba(212, 175, 55, 0.36) !important;
+}
+
+.menu-sos-chip {
+  border-color: rgba(212, 175, 55, 0.48) !important;
+  background: rgba(212, 175, 55, 0.12) !important;
+  color: #FCE296 !important;
+}
+
+/* Deep-linked shared card highlight pulse */
+.wisdom-card.deep-linked-highlight {
+  box-shadow: 0 0 0 2.5px #D4AF37, 0 18px 44px rgba(212, 175, 55, 0.34);
+  animation: deepLinkGlow 2.4s ease;
+}
+
+@keyframes deepLinkGlow {
+  0% { box-shadow: 0 0 0 5px rgba(242, 212, 121, 0.9), 0 22px 54px rgba(212, 175, 55, 0.55); }
+  100% { box-shadow: 0 0 0 2.5px #D4AF37, 0 18px 44px rgba(212, 175, 55, 0.24); }
+}
+
+/* Share Modal: 3 Themes Picker + Copy Direct Link */
+.share-theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.share-theme-btn {
+  padding: 7px 6px;
+  border-radius: 11px;
+  border: 1.4px solid rgba(20, 39, 28, 0.16);
+  background: rgba(20, 39, 28, 0.04);
+  color: var(--card-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.share-theme-btn.active {
+  border-color: #D4AF37;
+  background: rgba(212, 175, 55, 0.16);
+  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.22);
+}
+
+.theme-swatch {
+  width: 28px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid #D4AF37;
+}
+
+.swatch-emerald {
+  background: linear-gradient(135deg, #0D2818 48%, #FBF8F1 52%);
+}
+
+.swatch-midnight {
+  background: linear-gradient(135deg, #06120B 45%, #163B25 100%);
+}
+
+.swatch-parchment {
+  background: linear-gradient(135deg, #F8F1E1 50%, #EADAB9 100%);
+}
+
+.share-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.share-action-buttons > button {
+  flex: 1 1 130px;
+  justify-content: center;
+}
+
+.btn-copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cross-Device Sync Modal */
+.sync-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sync-modal-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--card-ink-soft);
+}
+
+.sync-stats-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sync-stat-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(13, 40, 24, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--card-ink);
+}
+
+.sync-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+}
+
+.sync-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--card-ink);
+}
+
+.sync-merge-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--card-ink-soft);
+  cursor: pointer;
+}
+
+.sync-code-box {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.2px solid rgba(20, 39, 28, 0.22);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  resize: none;
+  word-break: break-all;
+}
+
+.sync-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-btn-row > button {
+  flex: 1 1 140px;
+}
+
+/* Prayer Times Companion Modal */
+.prayer-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prayer-location-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.prayer-location-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--card-ink);
+}
+
+.prayer-times-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.prayer-time-card {
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1.2px solid rgba(212, 175, 55, 0.34);
+  background: rgba(13, 40, 24, 0.05);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.prayer-time-card.next-up {
+  background: linear-gradient(160deg, #10321E, #0B2214);
+  border-color: #D4AF37;
+  color: #FBF8F1;
+  box-shadow: 0 6px 16px rgba(13, 40, 24, 0.25);
+}
+
+.prayer-time-name {
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.82;
+}
+
+.prayer-time-card.next-up .prayer-time-name {
+  color: #FCE296;
+}
+
+.prayer-time-val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-adhkar-phase {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--card-ink);
+}
+
+.prayer-city-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 7px;
+}
+
+.prayer-city-form input {
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.2px solid rgba(20, 39, 28, 0.22);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  font-size: 0.8rem;
+}
+
+/* ==================== HEART SOS 60-SECOND CALM MODE ==================== */
+.sos-shell {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 20px;
+  background: radial-gradient(circle at top, #153D26 0%, #0A2013 62%, #06140C 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+  color: #F7F3E8;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sos-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sos-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #E8C967;
+  margin-bottom: 3px;
+}
+
+.sos-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  color: #FBF8F1;
+}
+
+.sos-step-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sos-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.4px solid rgba(212, 175, 55, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(247, 243, 232, 0.65);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.sos-dot.active,
+.sos-dot.done {
+  background: #D4AF37;
+  border-color: #FCE296;
+  color: #0D2818;
+}
+
+.sos-dot-line {
+  width: 34px;
+  height: 2px;
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 2px;
+}
+
+.sos-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sos-intro {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #CBE0D3;
+}
+
+.sos-mood-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sos-mood-btn {
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 1.2px solid rgba(212, 175, 55, 0.34);
+  background: rgba(255, 255, 255, 0.05);
+  color: #FBF8F1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sos-mood-btn:hover {
+  border-color: #F2D479;
+  background: rgba(212, 175, 55, 0.16);
+  transform: translateY(-2px);
+}
+
+.sos-mood-btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.sos-mood-emoji {
+  font-size: 1.4rem;
+}
+
+.sos-mood-label {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #FCE296;
+}
+
+.sos-mood-sub {
+  font-size: 0.76rem;
+  color: #B9CEBF;
+}
+
+/* Step 1: Breathing Orb */
+.sos-breath-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 12px 0 4px;
+}
+
+.sos-breath-orb {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 212, 121, 0.42) 0%, rgba(212, 175, 55, 0.18) 54%, rgba(13, 40, 24, 0.4) 100%);
+  border: 2px solid #D4AF37;
+  box-shadow: 0 0 36px rgba(212, 175, 55, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 3.8s ease-in-out, box-shadow 3.8s ease-in-out;
+}
+
+.sos-breath-orb.inhale {
+  transform: scale(1.18);
+  box-shadow: 0 0 54px rgba(242, 212, 121, 0.55);
+}
+
+.sos-breath-orb.hold {
+  transform: scale(1.18);
+}
+
+.sos-breath-orb.exhale {
+  transform: scale(0.92);
+  box-shadow: 0 0 22px rgba(212, 175, 55, 0.22);
+}
+
+.sos-breath-phase {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #FCE296;
+}
+
+.sos-breath-count {
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FBF8F1;
+}
+
+/* Step 2: Ayah + Tailored Dua */
+.sos-verse-card {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sos-arabic {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: 1.55rem;
+  line-height: 2;
+  text-align: right;
+  color: #FCE296;
+}
+
+.sos-translation {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #F7F3E8;
+}
+
+.sos-ref {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #D4AF37;
+}
+
+.sos-dua-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(212, 175, 55, 0.12);
+  border-left: 3.5px solid #D4AF37;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sos-dua-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #FCE296;
+}
+
+.sos-translit {
+  margin: 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: #E5EEDD;
+}
+
+/* Step 3: Tap-to-Count Calming Dhikr */
+.sos-dhikr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.sos-dhikr-tap-btn {
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  border: 2.5px solid #D4AF37;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22), rgba(13, 40, 24, 0.9));
+  color: #FCE296;
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.sos-dhikr-tap-btn:active {
+  transform: scale(0.94);
+}
+
+.sos-dhikr-tap-btn.done {
+  background: linear-gradient(135deg, #D4AF37, #B78D1F);
+  color: #0D2818;
+}
+
+.sos-dhikr-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+.sos-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .companion-strip {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .prayer-countdown-pill {
+    height: 31px;
+    padding: 0 9px;
+    font-size: 0.69rem;
+  }
+
+  .heart-sos-pill {
+    height: 31px;
+    padding: 0 10px;
+    font-size: 0.7rem;
+  }
+
+  .prayer-times-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prayer-city-form {
+    grid-template-columns: 1fr;
+  }
+
+  .sos-mood-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,7 +2,7 @@
    Hikmah Stash — Offline-First Service Worker (App Shell + Studio Audio)
    ========================================================================== */
 
-const CACHE_NAME = "hikmah-stash-v14";
+const CACHE_NAME = "hikmah-stash-v15";
 const AUDIO_CACHE_NAME = "hikmah-stash-audio-v2";
 const SHELL_ASSETS = [
   "./",
@@ -40,11 +40,12 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Let app.js handle live Google Apps Script, AlQuran Cloud metadata, and live Edge TTS streaming
+  // Let app.js handle live Google Apps Script, AlQuran Cloud metadata, AlAdhan Prayer Times, and live Edge TTS streaming
   if (
     url.hostname.includes("script.google.com") ||
     url.hostname.includes("googleusercontent.com") ||
     url.hostname.includes("api.alquran.cloud") ||
+    url.hostname.includes("api.aladhan.com") ||
     url.pathname.startsWith("/api/")
   ) {
     return;
