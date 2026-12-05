@@ -27,8 +27,16 @@ async def handle_edge_tts(request: web.Request) -> web.StreamResponse:
         return web.json_response({"error": "Invalid JSON body"}, status=400)
 
     text = str(payload.get("text") or "").strip()
-    voice = str(payload.get("voice") or "en-US-AndrewMultilingualNeural").strip()
-    rate = str(payload.get("rate") or "-6%").strip()
+    lang = str(payload.get("lang") or "").strip().upper()
+    if lang == "AR":
+        voice = str(payload.get("voice") or "ar-SA-HamedNeural").strip()
+        rate = str(payload.get("rate") or "-10%").strip()
+    elif lang == "SW":
+        voice = str(payload.get("voice") or "sw-TZ-DaudiNeural").strip()
+        rate = str(payload.get("rate") or "-6%").strip()
+    else:
+        voice = str(payload.get("voice") or "en-US-AndrewMultilingualNeural").strip()
+        rate = str(payload.get("rate") or ("-10%" if voice.startswith("ar-") else "-6%")).strip()
 
     if not text:
         return web.json_response({"error": "Missing text"}, status=400)
@@ -104,6 +112,7 @@ async def handle_static(request: web.Request) -> web.StreamResponse:
 
 def create_app() -> web.Application:
     app = web.Application()
+    app.router.add_post("/api/tts", handle_edge_tts)
     app.router.add_post("/api/edge-tts", handle_edge_tts)
     app.router.add_get("/", handle_static)
     app.router.add_get("/{path:.*}", handle_static)

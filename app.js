@@ -138,6 +138,8 @@ const I18N = {
     voiceGroupDevice: "Installed Voices",
     voiceGroupOther: "Other Device Voices",
     audioLabelQuran: "Qur'an Recitation • Alafasy",
+    audioLabelArabic: "Arabic Voice • Hamed",
+    btnHearArabic: "🔊 Hear Arabic",
     audioLabelStudio: "Edge Neural • EN",
     audioLabelSynthesizing: "Preparing Neural Voice…",
     audioLabelDevice: "Offline Voice • EN",
@@ -662,6 +664,8 @@ const I18N = {
     voiceGroupDevice: "Sauti za Kifaa",
     voiceGroupOther: "Sauti Nyingine",
     audioLabelQuran: "Kisomo cha Qur'an • Alafasy",
+    audioLabelArabic: "Sauti ya Kiarabu • Hamed",
+    btnHearArabic: "🔊 Sikia Kiarabu",
     audioLabelStudio: "Edge Neural • SW",
     audioLabelSynthesizing: "Inaandaa Sauti Halisi…",
     audioLabelDevice: "Sauti Nje ya Mtandao • SW",
@@ -979,6 +983,7 @@ function normalizeCard(raw, idx = 0) {
     Title: title || "Untitled Reflection",
     Title_SW: pick("Title_SW", "title_sw", "Title_Sw"),
     Arabic_Text: pick("Arabic_Text", "arabic_text", "Arabic"),
+    Transliteration: pick("Transliteration", "transliteration", "Arabic_Transliteration"),
     Body_Text: body,
     Body_SW: pick("Body_SW", "body_sw", "Body_Sw"),
     Source_Ref: pick("Source_Ref", "source_ref", "Source") || "Islamic Tradition",
@@ -2058,6 +2063,7 @@ function updateSpeakingUI() {
       const badge = audioBar.querySelector(".audio-source-label");
       if (badge && isSpeaking) {
         if (state.audioMode === "quran") badge.textContent = t("audioLabelQuran");
+        else if (state.audioMode === "arabic") badge.textContent = t("audioLabelArabic");
         else if (state.audioMode === "loading") badge.textContent = t("audioLabelSynthesizing");
         else if (state.audioMode === "edge" || state.audioMode === "mp3") badge.textContent = t("audioLabelStudio");
         else badge.textContent = t("audioLabelDevice");
@@ -2082,6 +2088,23 @@ function updateSpeakingUI() {
       btn.innerHTML = `<span class="listen-spinner" aria-hidden="true"></span> ${escapeHTML(t("btnLoadingListen"))}`;
     } else {
       btn.textContent = isSpeaking ? t("btnStopListen") : t("btnListen");
+    }
+    btn.setAttribute("aria-pressed", String(isSpeaking));
+  });
+
+  // Sync dedicated "🔊 Hear Arabic" pills on both Cards and Essentials
+  document.querySelectorAll("[data-hear-arabic-card], [data-hear-arabic-essential]").forEach((btn) => {
+    const arKey = btn.dataset.hearArabicCard
+      ? `ar-card:${btn.dataset.hearArabicCard}`
+      : `ar-ess:${btn.dataset.hearArabicEssential}`;
+    const isSpeaking = state.speakingCardId === arKey;
+    const isLoading = isSpeaking && state.audioMode === "loading";
+    btn.classList.toggle("speaking", isSpeaking && !isLoading);
+    btn.classList.toggle("loading", isLoading);
+    if (isLoading) {
+      btn.innerHTML = `<span class="listen-spinner" aria-hidden="true"></span> ${escapeHTML(t("btnLoadingListen"))}`;
+    } else {
+      btn.textContent = isSpeaking ? t("btnStopListen") : t("btnHearArabic");
     }
     btn.setAttribute("aria-pressed", String(isSpeaking));
   });
@@ -2310,6 +2333,156 @@ function advanceToNextCardAndSpeak(finishedCardId) {
   }, 850);
 }
 
+const ARABIC_EDGE_VOICE = "ar-SA-HamedNeural";
+const ARABIC_EDGE_RATE = "-10%";
+
+async function synthesizeArabicTTSViaApi(arabicText) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14000);
+  try {
+    const res = await fetch("./api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: arabicText, lang: "AR" }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (!ct.includes("audio")) return null;
+    const blob = await res.blob();
+    return blob && blob.size > 512 ? blob : null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function getOrSynthesizeArabicAudioUrl(arabicText, cacheId) {
+  const cleanText = String(arabicText || "").trim();
+  if (!cleanText) return null;
+
+  const cacheKey = `${cacheId}_AR`;
+  const cached = state.edgeAudioCache.get(cacheKey);
+  if (cached && cached.voice === ARABIC_EDGE_VOICE && cached.url) {
+    return cached.url;
+  }
+
+  let blob = null;
+  if (navigator.onLine) {
+    // 1. Primary: /api/tts with { text, lang: 'AR' } (ar-SA-HamedNeural, rate: '-10%')
+    blob = await synthesizeArabicTTSViaApi(cleanText);
+    // 2. Fallback: edge-tts-ts client stream or /api/edge-tts
+    if (!blob) {
+      blob = await synthesizeWithEdgeTtsTs(cleanText, ARABIC_EDGE_VOICE, ARABIC_EDGE_RATE);
+    }
+    if (!blob) {
+      blob = await synthesizeEdgeTTSViaEndpoint(cleanText, ARABIC_EDGE_VOICE, ARABIC_EDGE_RATE);
+    }
+  }
+
+  if (blob) {
+    const blobUrl = URL.createObjectURL(blob);
+    state.edgeAudioCache.set(cacheKey, { url: blobUrl, voice: ARABIC_EDGE_VOICE });
+    return blobUrl;
+  }
+  return null;
+}
+
+function speakArabicOfflineFallback(arabicText, sessionId) {
+  return new Promise((resolve) => {
+    if (!supportsSpeech() || state.speechSessionId !== sessionId) {
+      resolve(false);
+      return;
+    }
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok && state.speechSessionId === sessionId);
+    };
+    const utter = new SpeechSynthesisUtterance(arabicText);
+    utter.lang = "ar-SA";
+    utter.rate = 0.85;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const arVoice = voices.find((v) => /^ar\b/i.test(String(v.lang || "")));
+    if (arVoice) utter.voice = arVoice;
+    utter.onend = () => done(true);
+    utter.onerror = () => done(false);
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch {
+      done(false);
+    }
+  });
+}
+
+async function playArabicAudioStage(arabicText, sourceRef, cacheId, sessionId) {
+  const cleanArabic = String(arabicText || "").trim();
+  const srcLower = String(sourceRef || "").trim().toLowerCase();
+  const quranRef = parseQuranRef(sourceRef);
+  const isQuran = srcLower.startsWith("quran ") || Boolean(quranRef);
+
+  // Stage 1A: If Source_Ref is Quran, play Sheikh Mishary Alafasy recitation from AlQuran Cloud API
+  if (isQuran && quranRef) {
+    state.audioMode = "quran";
+    updateSpeakingUI();
+    const quranUrl = await fetchQuranAudioUrl(quranRef.surah, quranRef.ayah);
+    if (state.speechSessionId !== sessionId) return false;
+    if (quranUrl) {
+      const recited = await playHtmlAudioSession(quranUrl, sessionId);
+      if (state.speechSessionId !== sessionId) return false;
+      if (recited) return true;
+    }
+  }
+
+  // Stage 1B: Non-Quran Arabic (Hadith, Dua, Dhikr, Scholar quote) -> /api/tts { text, lang: 'AR' } (ar-SA-HamedNeural, -10%)
+  if (cleanArabic) {
+    const cacheKey = `${cacheId}_AR`;
+    const alreadyCached = state.edgeAudioCache.get(cacheKey)?.voice === ARABIC_EDGE_VOICE;
+    if (!alreadyCached) {
+      state.audioMode = "loading";
+      updateSpeakingUI();
+    }
+    const arUrl = await getOrSynthesizeArabicAudioUrl(cleanArabic, cacheId);
+    if (state.speechSessionId !== sessionId) return false;
+
+    if (arUrl) {
+      state.audioMode = "arabic";
+      updateSpeakingUI();
+      const played = await playHtmlAudioSession(arUrl, sessionId);
+      if (state.speechSessionId !== sessionId) return false;
+      if (played) return true;
+    }
+
+    // Offline fallback if /api/tts is unreachable
+    state.audioMode = "arabic";
+    updateSpeakingUI();
+    return await speakArabicOfflineFallback(cleanArabic, sessionId);
+  }
+  return false;
+}
+
+async function playOnlyArabic(arabicText, sourceRef, speakingKey, cacheId) {
+  if (!arabicText || !String(arabicText).trim()) return;
+  if (state.speakingCardId === speakingKey) {
+    stopSpeech(true);
+    return;
+  }
+
+  stopSpeech(true);
+  const sessionId = state.speechSessionId;
+  state.speakingCardId = speakingKey;
+  updateSpeakingUI();
+
+  await playArabicAudioStage(arabicText, sourceRef, cacheId, sessionId);
+  if (state.speechSessionId === sessionId) {
+    state.speakingCardId = null;
+    state.audioMode = null;
+    updateSpeakingUI();
+  }
+}
+
 async function speakCard(cardId) {
   const card = getCardById(cardId);
   if (!card) return;
@@ -2325,25 +2498,15 @@ async function speakCard(cardId) {
 
   state.speakingCardId = cardId;
 
-  // Step 1: Play real Arabic Quran recitation (Alafasy via AlQuran Cloud) first if Source_Ref matches a Quran verse
-  const quranRef = parseQuranRef(card.Source_Ref);
-  if (quranRef) {
-    state.audioMode = "quran";
-    updateSpeakingUI();
-    const quranUrl = await fetchQuranAudioUrl(quranRef.surah, quranRef.ayah);
-    if (state.speechSessionId !== sessionId) return;
-
-    if (quranUrl) {
-      const recited = await playHtmlAudioSession(quranUrl, sessionId);
-      if (state.speechSessionId !== sessionId) return;
-      if (recited) {
-        const stillActive = await sleepSession(550, sessionId);
-        if (!stillActive) return;
-      }
-    }
+  // Stage 1: Quran verse -> Alafasy recitation; Non-Quran Arabic (Hadith/Dua/Dhikr) -> /api/tts lang:'AR' (ar-SA-HamedNeural, -10%)
+  const playedArabic = await playArabicAudioStage(card.Arabic_Text, card.Source_Ref, card.ID, sessionId);
+  if (state.speechSessionId !== sessionId) return;
+  if (playedArabic) {
+    const stillActive = await sleepSession(550, sessionId);
+    if (!stillActive) return;
   }
 
-  // Step 2: Play English or Swahili reflection via Microsoft Edge Neural TTS (cached in Map by `${card.ID}_${lang}`),
+  // Stage 2: Play English or Swahili reflection via Microsoft Edge Neural TTS (cached in Map by `${card.ID}_${lang}`),
   // falling back strictly to window.speechSynthesis if offline or if user selected a specific local device voice
   const selectedPref = getSelectedVoicePref(lang);
   const useEdgeNeural = selectedPref.startsWith("edge:");
@@ -3212,15 +3375,26 @@ function buildCardHTML(card, options = {}) {
     ? `<button type="button" class="badge-journey" data-open-journey="${escapeHTML(card.Journey)}" title="${escapeHTML(t("journeysTitle"))}">✦ ${escapeHTML(tJourney(card.Journey))}</button>`
     : "";
 
+  const isArabicSoloSpeaking = state.speakingCardId === `ar-card:${card.ID}`;
+  const translitHTML = card.Transliteration
+    ? `<div class="card-translit-badge">${escapeHTML(card.Transliteration)}</div>`
+    : "";
+
   const arabicBlock = hasArabic
     ? `<div class="card-arabic-block ${arabicCollapsed ? "collapsed" : ""}">
          <div class="card-arabic-header">
            <span class="card-arabic-label">${escapeHTML(t("arabicLabel"))}</span>
-           <button type="button" class="btn-arabic-local-toggle" data-toggle-card-arabic="${escapeHTML(card.ID)}">
-             ${escapeHTML(arabicCollapsed ? t("showArabic") : t("hideArabic"))}
-           </button>
+           <div class="card-arabic-controls">
+             <button type="button" class="btn-hear-arabic ${isArabicSoloSpeaking ? "speaking" : ""}" data-hear-arabic-card="${escapeHTML(card.ID)}" aria-pressed="${isArabicSoloSpeaking}">
+               ${escapeHTML(isArabicSoloSpeaking ? t("btnStopListen") : t("btnHearArabic"))}
+             </button>
+             <button type="button" class="btn-arabic-local-toggle" data-toggle-card-arabic="${escapeHTML(card.ID)}">
+               ${escapeHTML(arabicCollapsed ? t("showArabic") : t("hideArabic"))}
+             </button>
+           </div>
          </div>
-         <p class="card-arabic-text" dir="rtl" lang="ar">${escapeHTML(card.Arabic_Text)}</p>
+         <p class="card-arabic-text arabic-text" dir="rtl" lang="ar">${escapeHTML(card.Arabic_Text)}</p>
+         ${translitHTML}
        </div>`
     : "";
 
@@ -3944,24 +4118,15 @@ async function speakEssentialLesson(lessonId) {
   const lang = getLang();
   state.speakingCardId = essKey;
 
-  // Step 1: Recite Quran proof via Alafasy if Source_Ref is a Quran verse
-  const qRef = parseQuranRef(lesson.Source_Ref);
-  if (qRef) {
-    state.audioMode = "quran";
-    updateSpeakingUI();
-    const qUrl = await fetchQuranAudioUrl(qRef.surah, qRef.ayah);
-    if (state.speechSessionId !== sessionId) return;
-    if (qUrl) {
-      const recited = await playHtmlAudioSession(qUrl, sessionId);
-      if (state.speechSessionId !== sessionId) return;
-      if (recited) {
-        const ok = await sleepSession(500, sessionId);
-        if (!ok) return;
-      }
-    }
+  // Stage 1: Quran proof -> Alafasy recitation; Non-Quran Hadith/Dua proof -> /api/tts lang:'AR' (ar-SA-HamedNeural, -10%)
+  const playedArabic = await playArabicAudioStage(lesson.Arabic_Proof, lesson.Source_Ref, essKey, sessionId);
+  if (state.speechSessionId !== sessionId) return;
+  if (playedArabic) {
+    const ok = await sleepSession(500, sessionId);
+    if (!ok) return;
   }
 
-  // Step 2: Narrate active-language Title + Steps + Exception via Edge Neural or speechSynthesis
+  // Stage 2: Narrate active-language Title + Steps + Exception via Edge Neural or speechSynthesis
   const title = cleanSpeechSegment(getEssentialTitle(lesson), lang);
   const guide = cleanSpeechSegment(getEssentialGuide(lesson).replace(/\n+/g, " "), lang);
   const exc = cleanSpeechSegment(getEssentialException(lesson), lang);
@@ -4025,15 +4190,16 @@ function buildEssentialLessonHTML(lesson, showModuleTag = false) {
   const steps = parseNumberedSteps(displayGuide);
   const sourceUrl = buildVerifiedSourceUrl(lesson.Source_Ref);
 
+  const isArabicSoloSpeaking = state.speakingCardId === `ar-ess:${lesson.ID}`;
   const proofHTML = (lesson.Arabic_Proof || lesson.Transliteration)
     ? `<div class="essential-proof-box">
          <div class="essential-proof-top">
            <span class="essential-proof-label">${escapeHTML(t("essentialsProofLabel"))}</span>
-           <button type="button" class="card-action-btn listen-btn ${isSpeaking ? "speaking" : ""}" data-essential-listen="${escapeHTML(lesson.ID)}" aria-pressed="${isSpeaking}">
-             ${escapeHTML(isSpeaking ? t("btnStopListen") : t("btnListen"))}
-           </button>
+           ${lesson.Arabic_Proof ? `<button type="button" class="btn-hear-arabic ${isArabicSoloSpeaking ? "speaking" : ""}" data-hear-arabic-essential="${escapeHTML(lesson.ID)}" aria-pressed="${isArabicSoloSpeaking}">
+             ${escapeHTML(isArabicSoloSpeaking ? t("btnStopListen") : t("btnHearArabic"))}
+           </button>` : ""}
          </div>
-         ${lesson.Arabic_Proof ? `<p class="essential-arabic-text" dir="rtl" lang="ar">${escapeHTML(lesson.Arabic_Proof)}</p>` : ""}
+         ${lesson.Arabic_Proof ? `<p class="essential-arabic-text arabic-text" dir="rtl" lang="ar">${escapeHTML(lesson.Arabic_Proof)}</p>` : ""}
          ${lesson.Transliteration ? `<div class="essential-translit-badge">${escapeHTML(lesson.Transliteration)}</div>` : ""}
        </div>`
     : "";
@@ -5847,6 +6013,24 @@ function bindEvents() {
 
   // Global delegated card interactions (Feed, Journey Reader, Stashes, Story Deck)
   const handleCardSurfaceClick = (e) => {
+    const hearArCard = e.target.closest("[data-hear-arabic-card]");
+    if (hearArCard) {
+      const card = getCardById(hearArCard.dataset.hearArabicCard);
+      if (card && card.Arabic_Text) {
+        playOnlyArabic(card.Arabic_Text, card.Source_Ref, `ar-card:${card.ID}`, card.ID);
+      }
+      return;
+    }
+
+    const hearArEss = e.target.closest("[data-hear-arabic-essential]");
+    if (hearArEss) {
+      const lesson = state.essentials.find((l) => l.ID === hearArEss.dataset.hearArabicEssential);
+      if (lesson && lesson.Arabic_Proof) {
+        playOnlyArabic(lesson.Arabic_Proof, lesson.Source_Ref, `ar-ess:${lesson.ID}`, `ess:${lesson.ID}`);
+      }
+      return;
+    }
+
     const essModTrigger = e.target.closest("[data-open-essential-module]");
     if (essModTrigger) {
       state.activeEssentialModule = essModTrigger.dataset.openEssentialModule;

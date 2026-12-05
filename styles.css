@@ -5252,3 +5252,97 @@ body {
     padding: 16px 15px 14px;
   }
 }
+
+
+/* ==========================================================================
+   V9: ARABIC READABILITY (SCHEHERAZADE NEW + TASHKEEL) & "HEAR ARABIC" PILL
+   ========================================================================== */
+:root {
+  --font-arabic: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+}
+
+.arabic-text,
+.card-arabic-text,
+.essential-arabic-text {
+  font-family: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+  font-size: 1.7rem;
+  line-height: 2.1;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+  text-rendering: optimizeLegibility;
+}
+
+.card-arabic-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.btn-hear-arabic {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.52);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--gold-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+[data-theme="night"] .btn-hear-arabic {
+  color: #FCE296;
+  background: rgba(212, 175, 55, 0.16);
+}
+
+.btn-hear-arabic:hover {
+  background: rgba(212, 175, 55, 0.26);
+  border-color: #D4AF37;
+}
+
+.btn-hear-arabic.speaking {
+  background: #D4AF37;
+  color: #0D2818;
+  border-color: #FCE296;
+  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.34);
+}
+
+.btn-hear-arabic.loading {
+  opacity: 0.85;
+}
+
+.card-translit-badge {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px dashed rgba(212, 175, 55, 0.44);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--card-ink-soft);
+}
+
+.card-arabic-block.collapsed .card-translit-badge {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .arabic-text,
+  .card-arabic-text,
+  .essential-arabic-text {
+    font-size: 1.55rem;
+    line-height: 2.05;
+  }
+
+  .btn-hear-arabic {
+    height: 25px;
+    padding: 0 8px;
+    font-size: 0.69rem;
+  }
+}

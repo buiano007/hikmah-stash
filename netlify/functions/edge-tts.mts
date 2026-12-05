@@ -31,7 +31,8 @@ function escapeXml(str: string): string {
 function synthesizeEdgeAudio(
   text: string,
   voice: string,
-  rate: string
+  rate: string,
+  xmlLang = "en-US"
 ): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     const connId = crypto.randomBytes(16).toString("hex");
@@ -92,7 +93,7 @@ function synthesizeEdgeAudio(
 
       const reqId = crypto.randomBytes(16).toString("hex");
       const ssml =
-        `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>` +
+        `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${escapeXml(xmlLang)}'>` +
         `<voice name='${escapeXml(voice)}'><prosody pitch='+0Hz' rate='${escapeXml(rate)}' volume='+0%'>` +
         `${escapeXml(text)}</prosody></voice></speak>`;
       const ssmlMsg =
@@ -158,7 +159,7 @@ export default async (req: Request) => {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }
 
-  let body: { text?: string; voice?: string; rate?: string };
+  let body: { text?: string; lang?: string; voice?: string; rate?: string };
   try {
     body = await req.json();
   } catch {
@@ -166,15 +167,26 @@ export default async (req: Request) => {
   }
 
   const text = String(body.text || "").trim().slice(0, 2500);
-  const voice = String(body.voice || "en-US-AndrewMultilingualNeural").trim();
-  const rate = String(body.rate || "-6%").trim();
+  const lang = String(body.lang || "").trim().toUpperCase();
+  const isArabic = lang === "AR" || String(body.voice || "").startsWith("ar-");
+  const isSwahili = lang === "SW" || String(body.voice || "").startsWith("sw-");
+  const voice = String(
+    body.voice ||
+      (isArabic
+        ? "ar-SA-HamedNeural"
+        : isSwahili
+          ? "sw-TZ-DaudiNeural"
+          : "en-US-AndrewMultilingualNeural")
+  ).trim();
+  const rate = String(body.rate || (isArabic ? "-10%" : "-6%")).trim();
+  const xmlLang = isArabic ? "ar-SA" : isSwahili ? "sw-TZ" : "en-US";
 
   if (!text) {
     return Response.json({ error: "Missing text" }, { status: 400 });
   }
 
   try {
-    const audioBytes = await synthesizeEdgeAudio(text, voice, rate);
+    const audioBytes = await synthesizeEdgeAudio(text, voice, rate, xmlLang);
     return new Response(audioBytes, {
       status: 200,
       headers: {
