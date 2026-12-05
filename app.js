@@ -4555,16 +4555,6 @@ function switchView(viewName) {
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-current", active ? "page" : "false");
   });
-  const modeBar = document.getElementById("primary-mode-switcher");
-  if (modeBar) {
-    const showModeBar = viewName === "home" || viewName === "essentials";
-    modeBar.classList.toggle("hidden", !showModeBar);
-    modeBar.querySelectorAll(".primary-mode-tab").forEach((btn) => {
-      const active = btn.dataset.modeTab === viewName;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
-  }
   applyFeedModeUI();
   renderCurrentView();
 }
@@ -6087,18 +6077,6 @@ function bindEvents() {
     setHeaderMenuOpen(false);
     openModal("modal-add");
     setTimeout(() => document.getElementById("add-title").focus(), 60);
-  });
-
-  // Two-Tab Primary Mode Switcher (Daily Hikmah ↔ Essentials Fard 'Ayn)
-  document.getElementById("primary-mode-switcher")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-mode-tab]");
-    if (!btn) return;
-    const target = btn.dataset.modeTab;
-    if (target === "essentials" && state.activeView === "essentials") {
-      state.activeEssentialModule = null;
-    }
-    switchView(target);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // Essentials (Fard 'Ayn) Back Button & Search Input
