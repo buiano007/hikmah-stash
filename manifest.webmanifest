@@ -1,6 +1,6 @@
 {
-  "name": "Hikmah Stash",
-  "short_name": "Hikmah Stash",
+  "name": "Hikmah",
+  "short_name": "Hikmah",
   "description": "Offline-first Islamic microlearning PWA for daily reflections, Prophetic wisdom, guided journeys, and personal tadabbur.",
   "start_url": "./index.html",
   "scope": "./",

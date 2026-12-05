@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Hikmah Stash — Offline-First Islamic Microlearning PWA (EN | SW)
+   Hikmah — Offline-First Islamic Microlearning PWA (EN | SW)
    ========================================================================== */
 
 const EDGE_TTS_MODULE_URL = "https://esm.sh/edge-tts-ts";
@@ -62,7 +62,7 @@ const DAILY_GOAL = 5;
 /* ==================== EN | SW LOCALIZATION DICTIONARY ==================== */
 const I18N = {
   en: {
-    pageTitle: "Hikmah Stash — Daily Islamic Wisdom",
+    pageTitle: "Hikmah — Daily Islamic Wisdom",
     btnAdd: "Add",
     navHome: "Home Feed",
     navJourneys: "Journeys",
@@ -173,7 +173,7 @@ const I18N = {
     quizRight: "✓ MashaAllah! Spot on.",
     quizWrong: (ans) => `Close! The right answer is: ${ans}`,
     emptySearchTitle: "No matching wisdom cards",
-    emptySearchDesc: "Try clearing your filters or add a new reflection to your Hikmah Stash.",
+    emptySearchDesc: "Try clearing your filters or add a new reflection to Hikmah.",
     btnShowAllCards: "Show All Cards",
 
     // Sync states
@@ -271,7 +271,7 @@ const I18N = {
     shareThemeMidnight: "Midnight Gold",
     shareThemeParchment: "Warm Parchment",
     shareCanvasFooter: "DAILY ISLAMIC WISDOM  •  REFLECT & ACT",
-    shareTextSuffix: "Shared from Hikmah Stash",
+    shareTextSuffix: "Shared from Hikmah",
     menuDeviceSync: "Sync Devices",
     btnNeedPeace: "Need Peace?",
     jumuahShort: "✦ Al-Kahf",
@@ -315,7 +315,7 @@ const I18N = {
     toastLinkCopied: "Direct card link copied! Share anywhere ✦",
     toastDeepLinkOpened: (id) => `Opened shared wisdom card ${id} ✦`,
     toastSyncCodeCopied: "Sync code copied! Paste on your iPad or Phone ✦",
-    toastSyncDownloaded: "Saved hikmah-stash-backup.json!",
+    toastSyncDownloaded: "Saved hikmah-backup.json!",
     toastSyncRestored: (stashes, notes) => `Synced! ${stashes} stashed cards & ${notes} Tadabbur notes ready ✦`,
     toastSyncInvalid: "Invalid sync code — please paste a complete HIKMAH1:... code",
     toastPrayerUpdated: (loc) => `Prayer times updated for ${loc} 🕌`,
@@ -346,7 +346,7 @@ const I18N = {
 
     // Toasts
     toastLangSwitched: "Language set to English",
-    toastSynced: (n) => `Synced ${n} cards from Hikmah Stash DB`,
+    toastSynced: (n) => `Synced ${n} cards from Hikmah DB`,
     toastOfflineCache: "Offline mode — showing cached wisdom cards",
     toastRemovedReflection: "Removed from today's reflections",
     toastGoalMet: "MashaAllah! You completed Today's 5 Reflections ✦",
@@ -360,14 +360,14 @@ const I18N = {
     toastRevisited: (days) => `Revisited! Scheduled next recall in ${days} day${days > 1 ? "s" : ""}`,
     toastCreatedStash: (name) => `Created Stash "${name}"`,
     toastSavedToStash: (name) => `Saved to "${name}"`,
-    toastSavedLocalSyncing: "Saved locally • Syncing to Hikmah Stash DB…",
-    toastPublishedSynced: "Card published & synced to Hikmah Stash DB ✓",
+    toastSavedLocalSyncing: "Saved locally • Syncing to Hikmah DB…",
+    toastPublishedSynced: "Card published & synced to Hikmah DB ✓",
     toastSavedOfflineQueue: "Saved offline — will sync to DB when online",
     toastNoteSaved: "Private Tadabbur note saved",
     toastNoteDeleted: "Tadabbur note removed",
     toastShared: "Shared wisdom card!",
     toastDownloadedPNG: "Saved 1080×1920 WhatsApp Status PNG!",
-    toastBackOnline: "Back online — syncing Hikmah Stash DB",
+    toastBackOnline: "Back online — syncing Hikmah DB",
 
     // Canonical taxonomy display translations
     categories: {
@@ -392,7 +392,7 @@ const I18N = {
   },
 
   sw: {
-    pageTitle: "Hikmah Stash — Hekima ya Kiislamu Kila Siku",
+    pageTitle: "Hikmah — Hekima ya Kiislamu Kila Siku",
     btnAdd: "Ongeza",
     navHome: "Mwanzo",
     navJourneys: "Safari",
@@ -428,7 +428,7 @@ const I18N = {
     btnTadabburDone: "✎ Tadabburi ✓",
     btnShareImage: "↗ Shiriki Picha",
     emptySearchTitle: "Hakuna kadi za hekima zilizolingana",
-    emptySearchDesc: "Jaribu kufuta vichujio au ongeza tafakuri mpya kwenye Hikmah Stash yako.",
+    emptySearchDesc: "Jaribu kufuta vichujio au ongeza tafakuri mpya kwenye Hikmah.",
     btnShowAllCards: "Onyesha Kadi Zote",
 
     // Sync states
@@ -526,7 +526,7 @@ const I18N = {
     shareThemeMidnight: "Usiku wa Dhahabu",
     shareThemeParchment: "Ngozi ya Zamani",
     shareCanvasFooter: "HEKIMA YA KIISLAMU KILA SIKU  •  TAFAKARI NA UTENDE",
-    shareTextSuffix: "Imeshirikiwa kutoka Hikmah Stash",
+    shareTextSuffix: "Imeshirikiwa kutoka Hikmah",
     menuDeviceSync: "Sawazisha Vifaa",
     btnNeedPeace: "Utulivu wa Moyo",
     jumuahShort: "✦ Al-Kahf",
@@ -570,7 +570,7 @@ const I18N = {
     toastLinkCopied: "Kiungo cha kadi kimenakiliwa! Shiriki popote ✦",
     toastDeepLinkOpened: (id) => `Imefungua kadi iliyoshirikiwa ${id} ✦`,
     toastSyncCodeCopied: "Msimbo umenakiliwa! Bandika kwenye iPad au Simu ✦",
-    toastSyncDownloaded: "Faili hikmah-stash-backup.json imehifadhiwa!",
+    toastSyncDownloaded: "Faili hikmah-backup.json imehifadhiwa!",
     toastSyncRestored: (stashes, notes) => `Imesawazishwa! Kadi ${stashes} zilizohifadhiwa & madokezo ${notes} ✦`,
     toastSyncInvalid: "Msimbo si sahihi — tafadhali bandika msimbo kamili wa HIKMAH1:...",
     toastPrayerUpdated: (loc) => `Nyakati za Swala zimesasishwa kwa ${loc} 🕌`,
@@ -601,7 +601,7 @@ const I18N = {
 
     // Toasts
     toastLangSwitched: "Lugha imebadilishwa kuwa Kiswahili",
-    toastSynced: (n) => `Kadi ${n} zimesawazishwa kutoka Hikmah Stash DB`,
+    toastSynced: (n) => `Kadi ${n} zimesawazishwa kutoka Hikmah DB`,
     toastOfflineCache: "Hali ya nje ya mtandao — inaonyesha kadi zilizohifadhiwa",
     toastRemovedReflection: "Imeondolewa kwenye tafakuri za leo",
     toastGoalMet: "MashaAllah! Umekamilisha Tafakuri 5 za Leo ✦",
@@ -622,7 +622,7 @@ const I18N = {
     toastNoteDeleted: "Dokezo la Tadabburi limefutwa",
     toastShared: "Kadi ya hekima imeshirikiwa!",
     toastDownloadedPNG: "Picha 1080×1920 ya WhatsApp Status imepakuliwa!",
-    toastBackOnline: "Mtandao umerudi — inasawazisha Hikmah Stash DB",
+    toastBackOnline: "Mtandao umerudi — inasawazisha Hikmah DB",
     btnListen: "🔊 Sikiliza",
     btnLoadingListen: "Inaandaa…",
     btnStopListen: "⏹ Simamisha",
@@ -1913,6 +1913,101 @@ function buildEdgeNarrationText(card, lang) {
   return parts.join(" ... ");
 }
 
+function stripMarkdownForTTS(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/[•✦⚠️✓○🔖✎↗🔊⏹]/g, " ")
+    .replace(/[*_`~]/g, "")
+    .replace(/\r?\n+/g, ". ")
+    .replace(/\.\s*\./g, ".")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function splitTextForTTSChunks(text, maxChars = 600) {
+  const clean = String(text || "").trim();
+  if (!clean) return [];
+  if (clean.length <= maxChars) return [clean];
+
+  // Split at sentence boundaries while keeping every chunk <= maxChars
+  const sentences = clean.match(/[^.!?؟]+[.!?؟]*\s*/g) || [clean];
+  const chunks = [];
+  let current = "";
+
+  for (const rawSent of sentences) {
+    const sent = rawSent.trim();
+    if (!sent) continue;
+    if ((current + " " + sent).trim().length <= maxChars) {
+      current = current ? `${current} ${sent}` : sent;
+    } else {
+      if (current) chunks.push(current);
+      if (sent.length <= maxChars) {
+        current = sent;
+      } else {
+        // Hard-wrap an unusually long single sentence cleanly on word boundaries
+        const words = sent.split(/\s+/);
+        let part = "";
+        for (const w of words) {
+          if ((part + " " + w).trim().length <= maxChars) {
+            part = part ? `${part} ${w}` : w;
+          } else {
+            if (part) chunks.push(part);
+            part = w;
+          }
+        }
+        current = part;
+      }
+    }
+  }
+  if (current) chunks.push(current);
+
+  // If text fits cleanly into 2 balanced chunks (<= 1200 chars), balance them nicely
+  if (chunks.length > 2 && clean.length <= maxChars * 2) {
+    const mid = Math.floor(clean.length / 2);
+    let splitAt = clean.lastIndexOf(". ", mid + 120);
+    if (splitAt < clean.length * 0.3 || splitAt > maxChars) {
+      splitAt = clean.lastIndexOf(" ", maxChars);
+    }
+    if (splitAt > 0 && clean.length - splitAt <= maxChars) {
+      return [clean.slice(0, splitAt + 1).trim(), clean.slice(splitAt + 1).trim()].filter(Boolean);
+    }
+  }
+
+  return chunks;
+}
+
+async function synthesizeViaTtsApi(text, langCode, voiceName, rate = EDGE_SPEECH_RATE) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14000);
+  try {
+    const res = await fetch("./api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        lang: String(langCode || "EN").toUpperCase(),
+        voice: voiceName,
+        rate
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (!ct.includes("audio")) return null;
+    const blob = await res.blob();
+    return blob && blob.size > 512 ? blob : null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
 async function synthesizeEdgeTTSViaEndpoint(text, voiceName, rate = EDGE_SPEECH_RATE) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 14000);
@@ -1933,6 +2028,54 @@ async function synthesizeEdgeTTSViaEndpoint(text, voiceName, rate = EDGE_SPEECH_
     clearTimeout(timer);
     return null;
   }
+}
+
+async function synthesizeNeuralChunkBlob(text, langCode, voiceName, rate = EDGE_SPEECH_RATE) {
+  if (!navigator.onLine || !text) return null;
+  // 1. Primary: /api/tts neural voice endpoint
+  let blob = await synthesizeViaTtsApi(text, langCode, voiceName, rate);
+  // 2. Fallback: /api/edge-tts endpoint
+  if (!blob) {
+    blob = await synthesizeEdgeTTSViaEndpoint(text, voiceName, rate);
+  }
+  // 3. Fallback: client-side edge-tts-ts stream
+  if (!blob) {
+    blob = await synthesizeWithEdgeTtsTs(text, voiceName, rate);
+  }
+  return blob;
+}
+
+async function getOrSynthesizeChunkedNeuralUrls(cacheKey, rawText, langCode, voiceName, rate = EDGE_SPEECH_RATE) {
+  const cached = state.edgeAudioCache.get(cacheKey);
+  if (cached && cached.voice === voiceName && Array.isArray(cached.urls) && cached.urls.length > 0) {
+    return cached.urls;
+  }
+
+  // Revoke stale cached URLs if switching voice
+  if (cached) {
+    const oldUrls = Array.isArray(cached.urls) ? cached.urls : (cached.url ? [cached.url] : []);
+    for (const u of oldUrls) {
+      if (u && u.startsWith("blob:")) {
+        try { URL.revokeObjectURL(u); } catch {}
+      }
+    }
+    state.edgeAudioCache.delete(cacheKey);
+  }
+
+  const cleaned = cleanSpeechSegment(stripMarkdownForTTS(rawText), langCode);
+  const chunks = splitTextForTTSChunks(cleaned, 600);
+  if (!chunks.length) return null;
+
+  const blobs = await Promise.all(
+    chunks.map((chunk) => synthesizeNeuralChunkBlob(chunk, langCode, voiceName, rate))
+  );
+  if (!blobs.length || blobs.some((b) => !b)) {
+    return null;
+  }
+
+  const urls = blobs.map((b) => URL.createObjectURL(b));
+  state.edgeAudioCache.set(cacheKey, { urls, url: urls[0], voice: voiceName });
+  return urls;
 }
 
 async function synthesizeWithEdgeTtsTs(text, voiceName, rate = EDGE_SPEECH_RATE) {
@@ -1967,21 +2110,16 @@ async function getOrSynthesizeEdgeAudioUrl(card, lang, voiceName) {
     state.edgeAudioCache.delete(cacheKey);
   }
 
-  const text = buildEdgeNarrationText(card, lang);
+  const text = stripMarkdownForTTS(buildEdgeNarrationText(card, lang));
   let blob = null;
 
   if (navigator.onLine) {
-    // 1. Primary: edge-tts-ts Communicate neural stream (client-side)
-    blob = await synthesizeWithEdgeTtsTs(text, voiceName, EDGE_SPEECH_RATE);
-    // 2. Fallback if browser WebSocket Origin is blocked: live local /api/edge-tts stream
-    if (!blob) {
-      blob = await synthesizeEdgeTTSViaEndpoint(text, voiceName, EDGE_SPEECH_RATE);
-    }
+    blob = await synthesizeNeuralChunkBlob(text, lang, voiceName, EDGE_SPEECH_RATE);
   }
 
   if (blob) {
     const blobUrl = URL.createObjectURL(blob);
-    state.edgeAudioCache.set(cacheKey, { url: blobUrl, voice: voiceName });
+    state.edgeAudioCache.set(cacheKey, { url: blobUrl, urls: [blobUrl], voice: voiceName });
     return blobUrl;
   }
 
@@ -1994,7 +2132,7 @@ async function getOrSynthesizeEdgeAudioUrl(card, lang, voiceName) {
         const offlineBlob = await res.blob();
         if (offlineBlob && offlineBlob.size > 512) {
           const blobUrl = URL.createObjectURL(offlineBlob);
-          state.edgeAudioCache.set(cacheKey, { url: blobUrl, voice: voiceName });
+          state.edgeAudioCache.set(cacheKey, { url: blobUrl, urls: [blobUrl], voice: voiceName });
           return blobUrl;
         }
       }
@@ -3986,6 +4124,8 @@ function normalizeEssential(raw, idx = 0) {
     Guide_SW: pick("Guide_SW", "guide_sw", "Step_By_Step_Guide_SW", "Steps_SW", "Body_SW"),
     If_Exception_Rule: pick("If_Exception_Rule", "if_exception_rule", "Exception_Rule", "Exception", "Common_Mistake"),
     Exception_SW: pick("Exception_SW", "exception_sw", "If_Exception_Rule_SW", "Common_Mistake_SW"),
+    Action_Check: pick("Action_Check", "action_check", "Action_Item", "action_item"),
+    Action_Check_SW: pick("Action_Check_SW", "action_check_sw", "Action_SW", "action_sw"),
     Source_Ref: pick("Source_Ref", "source_ref", "Source") || "Qur'an & Sunnah",
     Status: pick("Status", "status") || "Published"
   };
@@ -4104,6 +4244,27 @@ function toggleEssentialMastered(lessonId) {
   renderEssentialsView();
 }
 
+function buildEssentialNarrationText(lesson, lang) {
+  if (!lesson) return "";
+  const parts = lang === "sw"
+    ? [
+        lesson.Title_SW || lesson.Title,
+        lesson.Guide_SW || lesson.Step_By_Step_Guide,
+        lesson.Exception_SW || lesson.If_Exception_Rule
+      ]
+    : [
+        lesson.Title,
+        lesson.Step_By_Step_Guide,
+        lesson.If_Exception_Rule,
+        lesson.Action_Check
+      ];
+  return parts
+    .map((p) => stripMarkdownForTTS(p))
+    .filter(Boolean)
+    .map((p) => (/[.!?؟]$/.test(p) ? p : `${p}.`))
+    .join(" ");
+}
+
 async function speakEssentialLesson(lessonId) {
   const lesson = state.essentials.find((e) => e.ID === lessonId);
   if (!lesson) return;
@@ -4118,54 +4279,65 @@ async function speakEssentialLesson(lessonId) {
   const lang = getLang();
   state.speakingCardId = essKey;
 
-  // Stage 1: Quran proof -> Alafasy recitation; Non-Quran Hadith/Dua proof -> /api/tts lang:'AR' (ar-SA-HamedNeural, -10%)
-  const playedArabic = await playArabicAudioStage(lesson.Arabic_Proof, lesson.Source_Ref, essKey, sessionId);
+  // Stage 1: Quran proof -> Alafasy recitation; Non-Quran Hadith/Dua proof -> /api/tts lang:'AR' (ar-SA-HamedNeural, -10%), cached under ${lesson.ID}_AR
+  const playedArabic = await playArabicAudioStage(lesson.Arabic_Proof, lesson.Source_Ref, lesson.ID, sessionId);
   if (state.speechSessionId !== sessionId) return;
   if (playedArabic) {
     const ok = await sleepSession(500, sessionId);
     if (!ok) return;
   }
 
-  // Stage 2: Narrate active-language Title + Steps + Exception via Edge Neural or speechSynthesis
-  const title = cleanSpeechSegment(getEssentialTitle(lesson), lang);
-  const guide = cleanSpeechSegment(getEssentialGuide(lesson).replace(/\n+/g, " "), lang);
-  const exc = cleanSpeechSegment(getEssentialException(lesson), lang);
-  const narration = [title, guide, exc].filter(Boolean).join(". ... ");
-
+  // Stage 2: Route Essentials EN/SW narration through the exact same /api/tts neural pipeline (chunked <= 600 chars, cached by ${lesson.ID}_${lang})
+  const narration = buildEssentialNarrationText(lesson, lang);
   const selectedPref = getSelectedVoicePref(lang);
-  let played = false;
-  if (selectedPref.startsWith("edge:") && navigator.onLine) {
-    const voiceName = selectedPref.slice(5) || getDefaultEdgeVoiceId(lang);
-    const cacheKey = `${essKey}_${lang}`;
-    let blobUrl = state.edgeAudioCache.get(cacheKey)?.voice === voiceName
-      ? state.edgeAudioCache.get(cacheKey).url
-      : null;
+  const voiceName = selectedPref.startsWith("edge:")
+    ? (selectedPref.slice(5) || getDefaultEdgeVoiceId(lang))
+    : getDefaultEdgeVoiceId(lang);
+  const cacheKey = `${lesson.ID}_${lang}`;
 
-    if (!blobUrl) {
+  let played = false;
+  if (navigator.onLine || state.edgeAudioCache.has(cacheKey)) {
+    const alreadyCached = state.edgeAudioCache.get(cacheKey)?.voice === voiceName &&
+      Array.isArray(state.edgeAudioCache.get(cacheKey)?.urls);
+    if (!alreadyCached) {
       state.audioMode = "loading";
       updateSpeakingUI();
-      let blob = await synthesizeWithEdgeTtsTs(narration, voiceName, EDGE_SPEECH_RATE);
-      if (!blob) blob = await synthesizeEdgeTTSViaEndpoint(narration, voiceName, EDGE_SPEECH_RATE);
-      if (state.speechSessionId !== sessionId) return;
-      if (blob) {
-        blobUrl = URL.createObjectURL(blob);
-        state.edgeAudioCache.set(cacheKey, { url: blobUrl, voice: voiceName });
-      }
     }
 
-    if (blobUrl) {
+    const chunkUrls = await getOrSynthesizeChunkedNeuralUrls(
+      cacheKey,
+      narration,
+      lang,
+      voiceName,
+      EDGE_SPEECH_RATE
+    );
+    if (state.speechSessionId !== sessionId) return;
+
+    if (chunkUrls && chunkUrls.length > 0) {
       state.audioMode = "edge";
       updateSpeakingUI();
-      played = await playHtmlAudioSession(blobUrl, sessionId);
-      if (state.speechSessionId !== sessionId) return;
+      played = true;
+      for (let i = 0; i < chunkUrls.length; i++) {
+        if (state.speechSessionId !== sessionId) return;
+        const ok = await playHtmlAudioSession(chunkUrls[i], sessionId);
+        if (!ok || state.speechSessionId !== sessionId) {
+          played = false;
+          break;
+        }
+        if (i < chunkUrls.length - 1) {
+          const pauseOk = await sleepSession(250, sessionId);
+          if (!pauseOk) return;
+        }
+      }
     }
   }
 
-  if (!played && supportsSpeech()) {
+  // Strictly offline fallback only when /api/tts & cache are unavailable
+  if (!played && supportsSpeech() && state.speechSessionId === sessionId) {
     state.audioMode = "tts";
     updateSpeakingUI();
     const voice = pickSpeechVoice(lang);
-    const segs = [title, guide, exc].filter(Boolean);
+    const segs = splitTextForTTSChunks(cleanSpeechSegment(narration, lang), 400);
     for (const seg of segs) {
       if (state.speechSessionId !== sessionId) return;
       const ok = await speakSingleUtterance(seg, lang, voice, sessionId);
@@ -4771,7 +4943,7 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null, theme
   ctx.font = "700 22px 'Plus Jakarta Sans', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("✦  HIKMAH STASH  ✦", W / 2, 92);
+  ctx.fillText("✦  HIKMAH  ✦", W / 2, 92);
 
   // 3. Inner Sheet
   const sheetX = 76;
@@ -4991,15 +5163,15 @@ async function renderShareCanvas(card, includeArabic, targetCanvas = null, theme
     ay += 34;
   }
 
-  // 10. Footer Brand Signature ("Hikmah Stash")
+  // 10. Footer Brand Signature ("Hikmah")
   const footerY = H - 118;
-  drawRubElHizb(ctx, W / 2 - 156, footerY, 24, th.outerBorder, 2.4);
-  drawRubElHizb(ctx, W / 2 + 156, footerY, 24, th.outerBorder, 2.4);
+  drawRubElHizb(ctx, W / 2 - 112, footerY, 24, th.outerBorder, 2.4);
+  drawRubElHizb(ctx, W / 2 + 112, footerY, 24, th.outerBorder, 2.4);
   ctx.fillStyle = th.footerBrand;
-  ctx.font = "700 40px 'Playfair Display', Georgia, serif";
+  ctx.font = "700 42px 'Playfair Display', Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Hikmah Stash", W / 2, footerY - 2);
+  ctx.fillText("Hikmah", W / 2, footerY - 2);
 
   ctx.fillStyle = th.footerSub;
   ctx.font = "600 18px 'Plus Jakarta Sans', sans-serif";
@@ -5016,7 +5188,7 @@ async function shareOrDownloadCardBlob(card, blob, preferNative = true) {
   if (!card || !blob) return;
   const langSuffix = getLang() === "sw" ? "-sw" : "";
   const themeSuffix = getActiveShareThemeKey() !== "emerald" ? `-${getActiveShareThemeKey()}` : "";
-  const filename = `hikmah-stash-${card.ID.toLowerCase()}${themeSuffix}${langSuffix}.png`;
+  const filename = `hikmah-${card.ID.toLowerCase()}${themeSuffix}${langSuffix}.png`;
   const file = new File([blob], filename, { type: "image/png" });
   const title = getCardTitle(card);
   const directUrl = buildCardShareUrl(card.ID);
@@ -5024,7 +5196,7 @@ async function shareOrDownloadCardBlob(card, blob, preferNative = true) {
   if (preferNative && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({
-        title: `${title} — Hikmah Stash`,
+        title: `${title} — Hikmah`,
         text: `${title}\n\n${card.Source_Ref} • ${t("shareTextSuffix")}\n${directUrl}`,
         files: [file]
       });
@@ -6026,7 +6198,7 @@ function bindEvents() {
     if (hearArEss) {
       const lesson = state.essentials.find((l) => l.ID === hearArEss.dataset.hearArabicEssential);
       if (lesson && lesson.Arabic_Proof) {
-        playOnlyArabic(lesson.Arabic_Proof, lesson.Source_Ref, `ar-ess:${lesson.ID}`, `ess:${lesson.ID}`);
+        playOnlyArabic(lesson.Arabic_Proof, lesson.Source_Ref, `ar-ess:${lesson.ID}`, lesson.ID);
       }
       return;
     }
@@ -6411,7 +6583,7 @@ function bindEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `hikmah-stash-backup-${todayKey()}.json`;
+    a.download = `hikmah-backup-${todayKey()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
