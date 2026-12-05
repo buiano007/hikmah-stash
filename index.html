@@ -194,6 +194,18 @@
 
   <!-- Main Workspace Container -->
   <main class="app-main" id="app-main">
+    <!-- Two-Tab Mode Switcher: Daily Hikmah vs Essentials (Fard 'Ayn) -->
+    <div class="primary-mode-switcher" id="primary-mode-switcher" role="tablist" aria-label="Switch between Daily Hikmah and Essentials Handbook">
+      <button type="button" class="primary-mode-tab active" data-mode-tab="home" role="tab" aria-selected="true">
+        <span aria-hidden="true">✦</span>
+        <span data-i18n="modeDailyHikmah">Daily Hikmah</span>
+      </button>
+      <button type="button" class="primary-mode-tab" data-mode-tab="essentials" role="tab" aria-selected="false">
+        <span aria-hidden="true">📖</span>
+        <span data-i18n="modeEssentialsFull">Essentials (Fard 'Ayn)</span>
+      </button>
+    </div>
+
     <!-- ==================== VIEW 1: HOME FEED ==================== -->
     <section id="view-home" class="view-section active" aria-label="Home Feed">
       <!-- Instagram-Style Top Story Rings -->
@@ -418,15 +430,78 @@
       <!-- Stashed Cards & Tadabbur Notes List -->
       <div id="stashes-container" class="cards-feed"></div>
     </section>
+
+    <!-- ==================== VIEW 4: ESSENTIALS (FARD 'AYN) HANDBOOK ==================== -->
+    <section id="view-essentials" class="view-section hidden" aria-label="Essentials Fard Ayn Handbook">
+      <div id="essentials-overview">
+        <div class="essentials-hero">
+          <div class="essentials-hero-top">
+            <div>
+              <span class="section-eyebrow" data-i18n="essentialsEyebrow">Practical Islamic Handbook</span>
+              <h2 class="section-title" data-i18n="essentialsTitle">Essentials (Fard 'Ayn)</h2>
+            </div>
+            <span class="essentials-mastery-pill" id="essentials-mastery-pill">0 / 0 Mastered</span>
+          </div>
+          <p class="section-desc" data-i18n="essentialsDesc">Step-by-step rulings every Muslim needs daily — anchored in verified Qur'an &amp; Sunnah proofs, common mistakes to avoid, and mastery tracking.</p>
+          <div class="progress-bar-track essentials-progress-track">
+            <div class="progress-bar-fill" id="essentials-mastery-bar" style="width: 0%"></div>
+          </div>
+          <div class="essentials-search-wrap">
+            <svg class="quick-search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="essentials-search-input" class="essentials-search-input" data-i18n-placeholder="essentialsSearchPh" placeholder="Search wudu, salah, fasting, zakah, riba…" autocomplete="off" />
+            <button type="button" id="essentials-search-clear" class="quick-search-clear hidden" aria-label="Clear essentials search">&times;</button>
+          </div>
+        </div>
+
+        <div id="essentials-search-results" class="essentials-lessons-list hidden"></div>
+        <div id="essentials-modules-grid" class="essentials-modules-grid"></div>
+      </div>
+
+      <!-- Focused Module Lessons Reader -->
+      <div id="essentials-detail" class="hidden">
+        <div class="journey-detail-top">
+          <button type="button" id="btn-back-essentials" class="btn-back">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span data-i18n="btnAllModules">All Modules</span>
+          </button>
+          <span class="journey-progress-pill" id="essentials-module-progress">0 / 0 Mastered</span>
+        </div>
+
+        <div class="essentials-module-banner">
+          <div class="essentials-module-banner-head">
+            <span id="essentials-module-icon" class="essentials-banner-icon" aria-hidden="true">💧</span>
+            <div>
+              <h2 id="essentials-module-title" class="journey-detail-title">Taharah</h2>
+              <p id="essentials-module-subtitle" class="essentials-banner-sub"></p>
+            </div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="essentials-module-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="essentials-lessons-list" class="essentials-lessons-list"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Bottom Tab Navigation -->
-  <nav class="bottom-nav" aria-label="Primary Navigation">
+  <nav class="bottom-nav bottom-nav-4" aria-label="Primary Navigation">
     <button type="button" class="nav-tab active" data-view="home" aria-current="page">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/>
       </svg>
-      <span data-i18n="navHome">Home Feed</span>
+      <span data-i18n="navDailyHikmah">Daily Hikmah</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="essentials">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span data-i18n="navEssentials">Essentials</span>
     </button>
     <button type="button" class="nav-tab" data-view="journeys">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

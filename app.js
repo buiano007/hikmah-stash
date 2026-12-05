@@ -28,6 +28,8 @@ const STORAGE_KEYS = {
   DHIKR: "hikmah_stash_dhikr_v1",
   STORIES_SEEN: "hikmah_stash_stories_seen_v1",
   READ_CARDS: "hikmah_stash_read_cards_v1",
+  ESSENTIALS: "hikmah_stash_essentials_v1",
+  ESSENTIALS_MASTERED: "hikmah_stash_essentials_mastered_v1",
   PRAYER_CACHE: "hikmah_stash_prayer_cache_v1",
   PRAYER_LOC: "hikmah_stash_prayer_loc_v1",
   PREFS: "hikmah_stash_prefs_v1"
@@ -317,6 +319,29 @@ const I18N = {
     toastPrayerUpdated: (loc) => `Prayer times updated for ${loc} 🕌`,
     toastPrayerGPSDenied: "Location unavailable — enter your city below instead",
 
+    // Essentials (Fard 'Ayn) Handbook
+    modeDailyHikmah: "Daily Hikmah",
+    modeEssentialsFull: "Essentials (Fard 'Ayn)",
+    navDailyHikmah: "Daily Hikmah",
+    navEssentials: "Essentials",
+    essentialsEyebrow: "Practical Islamic Handbook",
+    essentialsTitle: "Essentials (Fard 'Ayn)",
+    essentialsDesc: "Step-by-step rulings every Muslim needs daily — anchored in verified Qur'an & Sunnah proofs, common mistakes to avoid, and mastery tracking.",
+    essentialsSearchPh: "Search wudu, salah, fasting, zakah, riba…",
+    btnAllModules: "All Modules",
+    essentialsMasteredCount: (done, total) => `${done} / ${total} Mastered`,
+    essentialsLessonsCount: (n) => `${n} Lesson${n === 1 ? "" : "s"}`,
+    essentialsOpenModule: "Open Module →",
+    essentialsModuleDone: "Mastered ✓ • Review",
+    essentialsProofLabel: "Arabic Proof & Transliteration",
+    essentialsStepsHeading: "Step-by-Step Practical Guide",
+    essentialsExceptionHeading: "If Exception / Common Mistake",
+    btnMarkMastered: "○ Mark Mastered",
+    btnMasteredDone: "✓ Mastered",
+    toastEssentialMastered: (id) => `MashaAllah! Marked ${id} as Mastered ✓`,
+    toastEssentialUnmastered: (id) => `Unmarked ${id} from Mastered`,
+    essentialsEmptySearch: "No matching Essentials lessons found",
+
     // Toasts
     toastLangSwitched: "Language set to English",
     toastSynced: (n) => `Synced ${n} cards from Hikmah Stash DB`,
@@ -549,6 +574,29 @@ const I18N = {
     toastPrayerUpdated: (loc) => `Nyakati za Swala zimesasishwa kwa ${loc} 🕌`,
     toastPrayerGPSDenied: "Eneo halikupatikana — andika jina la mji wako hapo chini",
 
+    // Essentials (Fard 'Ayn) Handbook
+    modeDailyHikmah: "Hekima za Leo",
+    modeEssentialsFull: "Misingi (Fard 'Ayn)",
+    navDailyHikmah: "Hekima",
+    navEssentials: "Misingi",
+    essentialsEyebrow: "Mwongozo wa Kila Siku",
+    essentialsTitle: "Misingi (Fard 'Ayn)",
+    essentialsDesc: "Hukumu za hatua kwa hatua anazohitaji kila Muislamu kila siku — zenye dalili sahihi za Qur'an na Sunnah, makosa ya kuepuka, na ufuatiliaji wa umahiri.",
+    essentialsSearchPh: "Tafuta udhu, swala, saumu, zaka, riba…",
+    btnAllModules: "Moduli Zote",
+    essentialsMasteredCount: (done, total) => `${done} / ${total} Zimefahamika`,
+    essentialsLessonsCount: (n) => `Masomo ${n}`,
+    essentialsOpenModule: "Fungua Moduli →",
+    essentialsModuleDone: "Imekamilika ✓ • Rejelea",
+    essentialsProofLabel: "Dalili ya Kiarabu na Matamshi",
+    essentialsStepsHeading: "Mwongozo wa Hatua kwa Hatua",
+    essentialsExceptionHeading: "Uduru / Kosa la Kawaida",
+    btnMarkMastered: "○ Tia Alama Nimefahamu",
+    btnMasteredDone: "✓ Nimefahamu",
+    toastEssentialMastered: (id) => `MashaAllah! Umeifahamu ${id} ✓`,
+    toastEssentialUnmastered: (id) => `Alama ya ${id} imeondolewa`,
+    essentialsEmptySearch: "Hakuna somo la Misingi lililolingana",
+
     // Toasts
     toastLangSwitched: "Lugha imebadilishwa kuwa Kiswahili",
     toastSynced: (n) => `Kadi ${n} zimesawazishwa kutoka Hikmah Stash DB`,
@@ -683,6 +731,10 @@ const I18N = {
 /* ==================== APPLICATION STATE ==================== */
 const state = {
   cards: [],
+  essentials: [],
+  essentialsMastered: new Set(),
+  activeEssentialModule: null,
+  essentialsSearchQuery: "",
   pendingPosts: [],
   reflectionsByDate: {}, // { "YYYY-MM-DD": ["HIK-001", ...] }
   journeyProgress: {},   // { "Journey Name": ["HIK-001", ...] }
@@ -1010,6 +1062,8 @@ function loadPersistedUserState() {
   state.storiesSeenByDate = readJSON(STORAGE_KEYS.STORIES_SEEN, {});
   const savedReadIds = readJSON(STORAGE_KEYS.READ_CARDS, []);
   state.readCardIds = new Set(Array.isArray(savedReadIds) ? savedReadIds : []);
+  const savedMastered = readJSON(STORAGE_KEYS.ESSENTIALS_MASTERED, []);
+  state.essentialsMastered = new Set(Array.isArray(savedMastered) ? savedMastered : []);
   // Hydrate read set from existing reflections & amals history so already-completed cards count as read
   Object.values(state.reflectionsByDate).forEach((arr) => {
     if (Array.isArray(arr)) arr.forEach((id) => state.readCardIds.add(id));
@@ -1045,7 +1099,34 @@ function mergeCardsWithPending(baseCards) {
   return [...pendingCards, ...Array.from(map.values())];
 }
 
+async function bootEssentials() {
+  const cachedEss = readJSON(STORAGE_KEYS.ESSENTIALS, null);
+  if (Array.isArray(cachedEss) && cachedEss.length > 0) {
+    state.essentials = sortEssentials(cachedEss.map((e, i) => normalizeEssential(e, i)).filter(Boolean));
+    if (state.activeView === "essentials") renderEssentialsView();
+    return;
+  }
+  try {
+    const res = await fetch("./essentials.json", { cache: "no-cache" });
+    if (res.ok) {
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.essentials || []);
+      const normalized = sortEssentials(list.map((e, i) => normalizeEssential(e, i)).filter(Boolean));
+      if (normalized.length > 0) {
+        state.essentials = normalized;
+        writeJSON(STORAGE_KEYS.ESSENTIALS, state.essentials);
+        if (state.activeView === "essentials") renderEssentialsView();
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load fallback essentials.json:", err);
+  }
+}
+
 async function bootCards() {
+  // Load Essentials handbook immediately from cache or bundled essentials.json
+  bootEssentials();
+
   // 1. Immediate load from localStorage if available
   const cachedRaw = readJSON(STORAGE_KEYS.CARDS, null);
   if (Array.isArray(cachedRaw) && cachedRaw.length > 0) {
@@ -1107,9 +1188,19 @@ async function syncFromRemote(manual = false) {
 
         state.cards = mergeCardsWithPending(remoteCards);
         writeJSON(STORAGE_KEYS.CARDS, state.cards);
-        renderAll();
-        tryOpenPendingDeepLinkCard();
       }
+      // Also parse & cache live `essentials` array from Google Apps Script whenever present
+      if (Array.isArray(payload.essentials) && payload.essentials.length > 0) {
+        const remoteEss = sortEssentials(
+          payload.essentials.map((e, i) => normalizeEssential(e, i)).filter(Boolean)
+        );
+        if (remoteEss.length > 0) {
+          state.essentials = remoteEss;
+          writeJSON(STORAGE_KEYS.ESSENTIALS, state.essentials);
+        }
+      }
+      renderAll();
+      tryOpenPendingDeepLinkCard();
       setSyncStatus("live");
       if (manual) showToast(t("toastSynced", state.cards.length));
       return true;
@@ -1978,6 +2069,21 @@ function updateSpeakingUI() {
         if (clock) clock.textContent = "0:00";
       }
     }
+  });
+
+  // Sync Listen buttons on Essentials (Fard 'Ayn) lesson cards
+  document.querySelectorAll("[data-essential-listen]").forEach((btn) => {
+    const essKey = `ess:${btn.dataset.essentialListen}`;
+    const isSpeaking = state.speakingCardId === essKey;
+    const isLoading = isSpeaking && state.audioMode === "loading";
+    btn.classList.toggle("speaking", isSpeaking && !isLoading);
+    btn.classList.toggle("loading", isLoading);
+    if (isLoading) {
+      btn.innerHTML = `<span class="listen-spinner" aria-hidden="true"></span> ${escapeHTML(t("btnLoadingListen"))}`;
+    } else {
+      btn.textContent = isSpeaking ? t("btnStopListen") : t("btnListen");
+    }
+    btn.setAttribute("aria-pressed", String(isSpeaking));
   });
 }
 
@@ -3601,6 +3707,503 @@ function renderStashedCardsList() {
   container.innerHTML = cards.map((card) => buildCardHTML(card, { showStashTags: true })).join("");
 }
 
+/* ==================== ESSENTIALS (FARD 'AYN) HANDBOOK ==================== */
+const ESSENTIAL_MODULES_ORDER = [
+  "Taharah",
+  "Salah",
+  "Sawm",
+  "Zakah & Trade",
+  "Core Creed",
+  "Halal & Haram"
+];
+
+const ESSENTIAL_MODULES_META = {
+  "Taharah": {
+    icon: "💧",
+    en: "Taharah",
+    sw: "Twahara",
+    descEN: "Wudu, nullifiers, ghusl, tayammum & ritual purity.",
+    descSW: "Udhu, vinavyobatilisha udhu, ghusli, tayammum na usafi."
+  },
+  "Salah": {
+    icon: "🕌",
+    en: "Salah",
+    sw: "Swala",
+    descEN: "Conditions, pillars, Sujud as-Sahw & traveler's prayer.",
+    descSW: "Masharti, nguzo, Sijda ya Sahau na swala ya msafiri."
+  },
+  "Sawm": {
+    icon: "🌙",
+    en: "Sawm",
+    sw: "Saumu",
+    descEN: "Intention, nullifiers, valid exemptions, Qada & Fidyah.",
+    descSW: "Nia, vinavyobatilisha saumu, uduru halali, Qada na Fidya."
+  },
+  "Zakah & Trade": {
+    icon: "⚖️",
+    en: "Zakah & Trade",
+    sw: "Zaka na Biashara",
+    descEN: "Nisab, 2.5% calculation, honest trade & avoiding Riba.",
+    descSW: "Nisabu, hesabu ya 2.5%, biashara halali na kuepuka Riba."
+  },
+  "Core Creed": {
+    icon: "✦",
+    en: "Core Creed",
+    sw: "Aqida Msingi",
+    descEN: "Tawhid, the 6 Pillars of Iman & protecting pure belief.",
+    descSW: "Tawhid, Nguzo 6 za Imani na kulinda itikadi safi."
+  },
+  "Halal & Haram": {
+    icon: "🛡️",
+    en: "Halal & Haram",
+    sw: "Halali na Haramu",
+    descEN: "Pure sustenance, guarding the tongue, modesty & ethics.",
+    descSW: "Chakula halali, kulinda ulimi, staha na maadili ya kila siku."
+  }
+};
+
+function canonicalizeEssentialModule(rawMod) {
+  const s = String(rawMod || "").trim();
+  if (!s) return "Core Creed";
+  const lower = s.toLowerCase();
+  if (lower.includes("tahar") || lower.includes("wudu") || lower.includes("purif")) return "Taharah";
+  if (lower.includes("salah") || lower.includes("salat") || lower.includes("prayer")) return "Salah";
+  if (lower.includes("sawm") || lower.includes("fast") || lower.includes("ramadan")) return "Sawm";
+  if (lower.includes("zaka") || lower.includes("trade") || lower.includes("finance") || lower.includes("business")) return "Zakah & Trade";
+  if (lower.includes("creed") || lower.includes("aqid") || lower.includes("iman") || lower.includes("tawhid")) return "Core Creed";
+  if (lower.includes("halal") || lower.includes("haram") || lower.includes("ethic")) return "Halal & Haram";
+  return s;
+}
+
+function normalizeEssential(raw, idx = 0) {
+  if (!raw || typeof raw !== "object") return null;
+  const pick = (...keys) => {
+    for (const k of keys) {
+      if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== "") {
+        return String(raw[k]).trim();
+      }
+    }
+    return "";
+  };
+  const status = pick("Status", "status").toLowerCase();
+  if (status === "draft" || status === "archived" || status === "hidden") return null;
+
+  const title = pick("Title", "title", "Lesson_Title");
+  const guide = pick("Step_By_Step_Guide", "step_by_step_guide", "Guide", "guide", "Steps", "Body_Text");
+  if (!title && !guide) return null;
+
+  const id = pick("ID", "id", "Lesson_ID") || `ESS-${String(idx + 1).padStart(3, "0")}`;
+  const idNumMatch = id.match(/(\d+)/);
+  const explicitOrder = Number(raw.Order ?? raw.Lesson_Order ?? raw.order);
+  const order = Number.isFinite(explicitOrder) && explicitOrder > 0
+    ? explicitOrder
+    : (idNumMatch ? Number(idNumMatch[1]) : idx + 1);
+
+  return {
+    ID: id,
+    Module: canonicalizeEssentialModule(pick("Module", "module", "Category", "Topic")),
+    Module_SW: pick("Module_SW", "module_sw"),
+    Order: order,
+    Title: title || "Essential Lesson",
+    Title_SW: pick("Title_SW", "title_sw"),
+    Arabic_Proof: pick("Arabic_Proof", "arabic_proof", "Arabic_Text", "arabic_text", "Arabic"),
+    Transliteration: pick("Transliteration", "transliteration"),
+    Step_By_Step_Guide: guide,
+    Guide_SW: pick("Guide_SW", "guide_sw", "Step_By_Step_Guide_SW", "Steps_SW", "Body_SW"),
+    If_Exception_Rule: pick("If_Exception_Rule", "if_exception_rule", "Exception_Rule", "Exception", "Common_Mistake"),
+    Exception_SW: pick("Exception_SW", "exception_sw", "If_Exception_Rule_SW", "Common_Mistake_SW"),
+    Source_Ref: pick("Source_Ref", "source_ref", "Source") || "Qur'an & Sunnah",
+    Status: pick("Status", "status") || "Published"
+  };
+}
+
+function sortEssentials(list) {
+  return [...list].sort((a, b) => (a.Order - b.Order) || a.ID.localeCompare(b.ID, undefined, { numeric: true }));
+}
+
+function getEssentialTitle(lesson) {
+  if (!lesson) return "";
+  if (getLang() === "sw" && lesson.Title_SW) return lesson.Title_SW;
+  return lesson.Title;
+}
+
+function getEssentialGuide(lesson) {
+  if (!lesson) return "";
+  if (getLang() === "sw" && lesson.Guide_SW) return lesson.Guide_SW;
+  return lesson.Step_By_Step_Guide;
+}
+
+function getEssentialException(lesson) {
+  if (!lesson) return "";
+  if (getLang() === "sw" && lesson.Exception_SW) return lesson.Exception_SW;
+  return lesson.If_Exception_Rule;
+}
+
+function getEssentialModuleLabel(moduleKey, sampleLesson = null) {
+  const meta = ESSENTIAL_MODULES_META[moduleKey];
+  if (getLang() === "sw") {
+    if (sampleLesson?.Module_SW) return sampleLesson.Module_SW;
+    if (meta?.sw) return meta.sw;
+  }
+  return meta?.en || moduleKey;
+}
+
+function getEssentialModuleDesc(moduleKey) {
+  const meta = ESSENTIAL_MODULES_META[moduleKey];
+  if (!meta) return "";
+  return getLang() === "sw" ? meta.descSW : meta.descEN;
+}
+
+function buildVerifiedSourceUrl(sourceRef) {
+  const raw = String(sourceRef || "").trim();
+  if (!raw) return "https://quran.com";
+
+  // 1. Direct Quran.com verse link (e.g., "Quran 5:6", "Surah Al-Baqarah 2:187")
+  const qRef = parseQuranRef(raw);
+  if (qRef) {
+    return `https://quran.com/${qRef.surah}/${qRef.ayah}`;
+  }
+  const bareVerse = raw.match(/\b(\d{1,3})\s*:\s*(\d{1,3})\b/);
+  if (bareVerse && !/bukhari|muslim|dawud|tirmidhi|nasa|majah|ahmad|malik/i.test(raw)) {
+    const surah = Number(bareVerse[1]);
+    const ayah = Number(bareVerse[2]);
+    if (surah >= 1 && surah <= 114 && ayah >= 1) {
+      return `https://quran.com/${surah}/${ayah}`;
+    }
+  }
+
+  // 2. Direct Sunnah.com Hadith links
+  const hadithCollections = [
+    { re: /bukhari/i, slug: "bukhari" },
+    { re: /muslim/i, slug: "muslim" },
+    { re: /abi\s*dawud|abu\s*dawud/i, slug: "abudawud" },
+    { re: /tirmidhi/i, slug: "tirmidhi" },
+    { re: /nasa['’]?i/i, slug: "nasai" },
+    { re: /ibn\s*majah/i, slug: "ibnmajah" },
+    { re: /muwatta|malik/i, slug: "malik" },
+    { re: /riyad/i, slug: "riyadussalihin" },
+    { re: /nawawi/i, slug: "nawawi40" },
+    { re: /ahmad/i, slug: "ahmad" }
+  ];
+  for (const col of hadithCollections) {
+    if (col.re.test(raw)) {
+      const numMatch = raw.match(/(\d+)/);
+      if (numMatch) {
+        return `https://sunnah.com/${col.slug}:${numMatch[1]}`;
+      }
+      return `https://sunnah.com/${col.slug}`;
+    }
+  }
+
+  return `https://sunnah.com/search?q=${encodeURIComponent(raw)}`;
+}
+
+function parseNumberedSteps(guideText) {
+  const raw = String(guideText || "").trim();
+  if (!raw) return [];
+  let parts = raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  if (parts.length === 1) {
+    // Try splitting inline numbered lists like "1. ... 2. ... 3. ..."
+    const inlineSplit = raw.split(/(?=(?:^|\s)\d+[.)]\s+)/).map((s) => s.trim()).filter(Boolean);
+    if (inlineSplit.length > 1) {
+      parts = inlineSplit;
+    } else if (raw.includes(";")) {
+      const semi = raw.split(";").map((s) => s.trim()).filter(Boolean);
+      if (semi.length > 1) parts = semi;
+    }
+  }
+  return parts.map((line) => line.replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean);
+}
+
+function toggleEssentialMastered(lessonId) {
+  if (!lessonId) return;
+  const wasMastered = state.essentialsMastered.has(lessonId);
+  if (wasMastered) {
+    state.essentialsMastered.delete(lessonId);
+    showToast(t("toastEssentialUnmastered", lessonId));
+  } else {
+    state.essentialsMastered.add(lessonId);
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch {}
+    showToast(t("toastEssentialMastered", lessonId));
+  }
+  writeJSON(STORAGE_KEYS.ESSENTIALS_MASTERED, Array.from(state.essentialsMastered));
+  renderEssentialsView();
+}
+
+async function speakEssentialLesson(lessonId) {
+  const lesson = state.essentials.find((e) => e.ID === lessonId);
+  if (!lesson) return;
+  const essKey = `ess:${lesson.ID}`;
+  if (state.speakingCardId === essKey) {
+    stopSpeech(true);
+    return;
+  }
+
+  stopSpeech(true);
+  const sessionId = state.speechSessionId;
+  const lang = getLang();
+  state.speakingCardId = essKey;
+
+  // Step 1: Recite Quran proof via Alafasy if Source_Ref is a Quran verse
+  const qRef = parseQuranRef(lesson.Source_Ref);
+  if (qRef) {
+    state.audioMode = "quran";
+    updateSpeakingUI();
+    const qUrl = await fetchQuranAudioUrl(qRef.surah, qRef.ayah);
+    if (state.speechSessionId !== sessionId) return;
+    if (qUrl) {
+      const recited = await playHtmlAudioSession(qUrl, sessionId);
+      if (state.speechSessionId !== sessionId) return;
+      if (recited) {
+        const ok = await sleepSession(500, sessionId);
+        if (!ok) return;
+      }
+    }
+  }
+
+  // Step 2: Narrate active-language Title + Steps + Exception via Edge Neural or speechSynthesis
+  const title = cleanSpeechSegment(getEssentialTitle(lesson), lang);
+  const guide = cleanSpeechSegment(getEssentialGuide(lesson).replace(/\n+/g, " "), lang);
+  const exc = cleanSpeechSegment(getEssentialException(lesson), lang);
+  const narration = [title, guide, exc].filter(Boolean).join(". ... ");
+
+  const selectedPref = getSelectedVoicePref(lang);
+  let played = false;
+  if (selectedPref.startsWith("edge:") && navigator.onLine) {
+    const voiceName = selectedPref.slice(5) || getDefaultEdgeVoiceId(lang);
+    const cacheKey = `${essKey}_${lang}`;
+    let blobUrl = state.edgeAudioCache.get(cacheKey)?.voice === voiceName
+      ? state.edgeAudioCache.get(cacheKey).url
+      : null;
+
+    if (!blobUrl) {
+      state.audioMode = "loading";
+      updateSpeakingUI();
+      let blob = await synthesizeWithEdgeTtsTs(narration, voiceName, EDGE_SPEECH_RATE);
+      if (!blob) blob = await synthesizeEdgeTTSViaEndpoint(narration, voiceName, EDGE_SPEECH_RATE);
+      if (state.speechSessionId !== sessionId) return;
+      if (blob) {
+        blobUrl = URL.createObjectURL(blob);
+        state.edgeAudioCache.set(cacheKey, { url: blobUrl, voice: voiceName });
+      }
+    }
+
+    if (blobUrl) {
+      state.audioMode = "edge";
+      updateSpeakingUI();
+      played = await playHtmlAudioSession(blobUrl, sessionId);
+      if (state.speechSessionId !== sessionId) return;
+    }
+  }
+
+  if (!played && supportsSpeech()) {
+    state.audioMode = "tts";
+    updateSpeakingUI();
+    const voice = pickSpeechVoice(lang);
+    const segs = [title, guide, exc].filter(Boolean);
+    for (const seg of segs) {
+      if (state.speechSessionId !== sessionId) return;
+      const ok = await speakSingleUtterance(seg, lang, voice, sessionId);
+      if (!ok || state.speechSessionId !== sessionId) break;
+    }
+  }
+
+  if (state.speechSessionId === sessionId) {
+    state.speakingCardId = null;
+    state.audioMode = null;
+    updateSpeakingUI();
+  }
+}
+
+function buildEssentialLessonHTML(lesson, showModuleTag = false) {
+  const mastered = state.essentialsMastered.has(lesson.ID);
+  const essKey = `ess:${lesson.ID}`;
+  const isSpeaking = state.speakingCardId === essKey;
+  const displayTitle = getEssentialTitle(lesson);
+  const displayGuide = getEssentialGuide(lesson);
+  const displayException = getEssentialException(lesson);
+  const steps = parseNumberedSteps(displayGuide);
+  const sourceUrl = buildVerifiedSourceUrl(lesson.Source_Ref);
+
+  const proofHTML = (lesson.Arabic_Proof || lesson.Transliteration)
+    ? `<div class="essential-proof-box">
+         <div class="essential-proof-top">
+           <span class="essential-proof-label">${escapeHTML(t("essentialsProofLabel"))}</span>
+           <button type="button" class="card-action-btn listen-btn ${isSpeaking ? "speaking" : ""}" data-essential-listen="${escapeHTML(lesson.ID)}" aria-pressed="${isSpeaking}">
+             ${escapeHTML(isSpeaking ? t("btnStopListen") : t("btnListen"))}
+           </button>
+         </div>
+         ${lesson.Arabic_Proof ? `<p class="essential-arabic-text" dir="rtl" lang="ar">${escapeHTML(lesson.Arabic_Proof)}</p>` : ""}
+         ${lesson.Transliteration ? `<div class="essential-translit-badge">${escapeHTML(lesson.Transliteration)}</div>` : ""}
+       </div>`
+    : "";
+
+  const stepsHTML = steps.length
+    ? `<div class="essential-steps-block">
+         <span class="essential-steps-heading">${escapeHTML(t("essentialsStepsHeading"))}</span>
+         <ol class="essential-steps-list">
+           ${steps.map((st, idx) => `
+             <li class="essential-step-item">
+               <span class="essential-step-num">${idx + 1}</span>
+               <span>${escapeHTML(st)}</span>
+             </li>
+           `).join("")}
+         </ol>
+       </div>`
+    : "";
+
+  const exceptionHTML = displayException
+    ? `<div class="essential-exception-box">
+         <span class="essential-exception-title">⚠️ ${escapeHTML(t("essentialsExceptionHeading"))}</span>
+         <p class="essential-exception-text">${escapeHTML(displayException)}</p>
+       </div>`
+    : "";
+
+  return `
+    <article class="essential-lesson-card ${mastered ? "mastered" : ""}" data-essential-id="${escapeHTML(lesson.ID)}">
+      <div class="essential-lesson-head">
+        <div class="essential-lesson-badges">
+          <span class="essential-id-pill">${escapeHTML(lesson.ID)}</span>
+          ${showModuleTag ? `<span class="badge-category">${escapeHTML(getEssentialModuleLabel(lesson.Module, lesson))}</span>` : ""}
+        </div>
+        <a class="essential-source-link" href="${escapeHTML(sourceUrl)}" target="_blank" rel="noopener noreferrer" title="Verify on Quran.com / Sunnah.com">
+          <span>✦ ${escapeHTML(lesson.Source_Ref)}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <h3 class="essential-lesson-title">${escapeHTML(displayTitle)}</h3>
+
+      ${proofHTML}
+      ${stepsHTML}
+      ${exceptionHTML}
+
+      <div class="essential-lesson-footer">
+        <button type="button" class="card-action-btn listen-btn ${isSpeaking ? "speaking" : ""}" data-essential-listen="${escapeHTML(lesson.ID)}" aria-pressed="${isSpeaking}">
+          ${escapeHTML(isSpeaking ? t("btnStopListen") : t("btnListen"))}
+        </button>
+        <button type="button" class="btn-mastered-toggle ${mastered ? "mastered" : ""}" data-essential-master="${escapeHTML(lesson.ID)}" aria-pressed="${mastered}">
+          ${escapeHTML(mastered ? t("btnMasteredDone") : t("btnMarkMastered"))}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function getGroupedEssentials() {
+  const map = new Map();
+  for (const mod of ESSENTIAL_MODULES_ORDER) {
+    map.set(mod, []);
+  }
+  for (const lesson of state.essentials) {
+    const key = lesson.Module || "Core Creed";
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(lesson);
+  }
+  return Array.from(map.entries())
+    .map(([name, lessons]) => ({ name, lessons: sortEssentials(lessons) }))
+    .filter((m) => m.lessons.length > 0 || ESSENTIAL_MODULES_ORDER.includes(m.name));
+}
+
+function renderEssentialsView() {
+  const overview = document.getElementById("essentials-overview");
+  const detail = document.getElementById("essentials-detail");
+  if (!overview || !detail) return;
+
+  const modules = getGroupedEssentials();
+  const totalLessons = state.essentials.length;
+  const masteredCount = state.essentials.filter((l) => state.essentialsMastered.has(l.ID)).length;
+  const totalPct = totalLessons > 0 ? Math.round((masteredCount / totalLessons) * 100) : 0;
+
+  const pillEl = document.getElementById("essentials-mastery-pill");
+  const barEl = document.getElementById("essentials-mastery-bar");
+  if (pillEl) pillEl.textContent = t("essentialsMasteredCount", masteredCount, totalLessons);
+  if (barEl) barEl.style.width = `${totalPct}%`;
+
+  if (state.activeEssentialModule) {
+    const found = modules.find((m) => m.name === state.activeEssentialModule);
+    if (found) {
+      overview.classList.add("hidden");
+      detail.classList.remove("hidden");
+      renderEssentialsDetail(found);
+      return;
+    }
+    state.activeEssentialModule = null;
+  }
+
+  detail.classList.add("hidden");
+  overview.classList.remove("hidden");
+
+  const q = state.essentialsSearchQuery.trim().toLowerCase();
+  const searchResultsEl = document.getElementById("essentials-search-results");
+  const gridEl = document.getElementById("essentials-modules-grid");
+
+  if (q) {
+    const matched = state.essentials.filter((l) => {
+      const blob = [
+        l.ID, l.Module, l.Module_SW, l.Title, l.Title_SW,
+        l.Arabic_Proof, l.Transliteration, l.Step_By_Step_Guide, l.Guide_SW,
+        l.If_Exception_Rule, l.Exception_SW, l.Source_Ref
+      ].join(" ").toLowerCase();
+      return blob.includes(q);
+    });
+    gridEl.classList.add("hidden");
+    searchResultsEl.classList.remove("hidden");
+    if (!matched.length) {
+      searchResultsEl.innerHTML = `<div class="empty-state"><h3>${escapeHTML(t("essentialsEmptySearch"))}</h3></div>`;
+    } else {
+      searchResultsEl.innerHTML = matched.map((l) => buildEssentialLessonHTML(l, true)).join("");
+    }
+    return;
+  }
+
+  searchResultsEl.classList.add("hidden");
+  gridEl.classList.remove("hidden");
+
+  gridEl.innerHTML = modules.map(({ name, lessons }) => {
+    const meta = ESSENTIAL_MODULES_META[name] || { icon: "📖" };
+    const done = lessons.filter((l) => state.essentialsMastered.has(l.ID)).length;
+    const pct = lessons.length > 0 ? Math.round((done / lessons.length) * 100) : 0;
+    const allDone = lessons.length > 0 && done === lessons.length;
+    const label = getEssentialModuleLabel(name, lessons[0]);
+    const desc = getEssentialModuleDesc(name);
+
+    return `
+      <button type="button" class="essential-module-card ${allDone ? "all-mastered" : ""}" data-open-essential-module="${escapeHTML(name)}">
+        <div class="essential-mod-top">
+          <span class="essential-mod-icon" aria-hidden="true">${meta.icon}</span>
+          <span class="essential-mod-count">${escapeHTML(t("essentialsLessonsCount", lessons.length))}</span>
+        </div>
+        <h3 class="essential-mod-title">${escapeHTML(label)}</h3>
+        ${desc ? `<p class="essential-mod-desc">${escapeHTML(desc)}</p>` : ""}
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" style="width: ${pct}%"></div>
+        </div>
+        <div class="essential-mod-footer">
+          <span>${escapeHTML(t("essentialsMasteredCount", done, lessons.length))}</span>
+          <span>${escapeHTML(allDone ? t("essentialsModuleDone") : t("essentialsOpenModule"))}</span>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderEssentialsDetail(mod) {
+  const { name, lessons } = mod;
+  const meta = ESSENTIAL_MODULES_META[name] || { icon: "📖" };
+  const done = lessons.filter((l) => state.essentialsMastered.has(l.ID)).length;
+  const pct = lessons.length > 0 ? Math.round((done / lessons.length) * 100) : 0;
+
+  document.getElementById("essentials-module-icon").textContent = meta.icon;
+  document.getElementById("essentials-module-title").textContent = getEssentialModuleLabel(name, lessons[0]);
+  document.getElementById("essentials-module-subtitle").textContent = getEssentialModuleDesc(name);
+  document.getElementById("essentials-module-progress").textContent = t("essentialsMasteredCount", done, lessons.length);
+  document.getElementById("essentials-module-bar").style.width = `${pct}%`;
+
+  const listEl = document.getElementById("essentials-lessons-list");
+  listEl.innerHTML = lessons.map((l) => buildEssentialLessonHTML(l, false)).join("");
+}
+
 /* ==================== VIEW NAVIGATION & PREFERENCES ==================== */
 function switchView(viewName) {
   setHeaderMenuOpen(false);
@@ -3614,12 +4217,23 @@ function switchView(viewName) {
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-current", active ? "page" : "false");
   });
+  const modeBar = document.getElementById("primary-mode-switcher");
+  if (modeBar) {
+    const showModeBar = viewName === "home" || viewName === "essentials";
+    modeBar.classList.toggle("hidden", !showModeBar);
+    modeBar.querySelectorAll(".primary-mode-tab").forEach((btn) => {
+      const active = btn.dataset.modeTab === viewName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+  }
   applyFeedModeUI();
   renderCurrentView();
 }
 
 function renderCurrentView() {
   if (state.activeView === "home") renderHomeFeed();
+  else if (state.activeView === "essentials") renderEssentialsView();
   else if (state.activeView === "journeys") renderJourneysView();
   else if (state.activeView === "stashes") renderStashesView();
 }
@@ -4327,6 +4941,7 @@ function buildDeviceSyncSnapshot() {
     journeyProgress: state.journeyProgress,
     srs: state.srs,
     readCardIds: Array.from(state.readCardIds),
+    essentialsMastered: Array.from(state.essentialsMastered),
     barakahSecondsByDate: state.barakahSecondsByDate,
     dhikrByDate: state.dhikrByDate,
     storiesSeenByDate: state.storiesSeenByDate,
@@ -4409,6 +5024,9 @@ function applyImportedSyncData(data, smartMerge = true) {
     if (Array.isArray(data.readCardIds)) {
       data.readCardIds.forEach((id) => state.readCardIds.add(id));
     }
+    if (Array.isArray(data.essentialsMastered)) {
+      data.essentialsMastered.forEach((id) => state.essentialsMastered.add(id));
+    }
     if (data.barakahSecondsByDate && typeof data.barakahSecondsByDate === "object") {
       for (const [k, secs] of Object.entries(data.barakahSecondsByDate)) {
         state.barakahSecondsByDate[k] = Math.max(Number(state.barakahSecondsByDate[k] || 0), Number(secs || 0));
@@ -4432,6 +5050,7 @@ function applyImportedSyncData(data, smartMerge = true) {
     state.barakahSecondsByDate = data.barakahSecondsByDate || {};
     state.dhikrByDate = data.dhikrByDate || {};
     state.readCardIds = new Set(Array.isArray(data.readCardIds) ? data.readCardIds : []);
+    state.essentialsMastered = new Set(Array.isArray(data.essentialsMastered) ? data.essentialsMastered : []);
   }
 
   writeJSON(STORAGE_KEYS.STASHES, state.stashes);
@@ -4444,6 +5063,7 @@ function applyImportedSyncData(data, smartMerge = true) {
   writeJSON(STORAGE_KEYS.BARAKAH_TIME, state.barakahSecondsByDate);
   writeJSON(STORAGE_KEYS.DHIKR, state.dhikrByDate);
   writeJSON(STORAGE_KEYS.READ_CARDS, Array.from(state.readCardIds));
+  writeJSON(STORAGE_KEYS.ESSENTIALS_MASTERED, Array.from(state.essentialsMastered));
 
   renderAll();
   return true;
@@ -5131,12 +5751,48 @@ function bindEvents() {
     setTimeout(() => document.getElementById("add-title").focus(), 60);
   });
 
+  // Two-Tab Primary Mode Switcher (Daily Hikmah ↔ Essentials Fard 'Ayn)
+  document.getElementById("primary-mode-switcher")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mode-tab]");
+    if (!btn) return;
+    const target = btn.dataset.modeTab;
+    if (target === "essentials" && state.activeView === "essentials") {
+      state.activeEssentialModule = null;
+    }
+    switchView(target);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Essentials (Fard 'Ayn) Back Button & Search Input
+  document.getElementById("btn-back-essentials")?.addEventListener("click", () => {
+    state.activeEssentialModule = null;
+    renderEssentialsView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  const essSearch = document.getElementById("essentials-search-input");
+  const essSearchClear = document.getElementById("essentials-search-clear");
+  essSearch?.addEventListener("input", () => {
+    state.essentialsSearchQuery = essSearch.value;
+    essSearchClear?.classList.toggle("hidden", !state.essentialsSearchQuery);
+    renderEssentialsView();
+  });
+  essSearchClear?.addEventListener("click", () => {
+    state.essentialsSearchQuery = "";
+    if (essSearch) essSearch.value = "";
+    essSearchClear.classList.add("hidden");
+    renderEssentialsView();
+  });
+
   // Bottom Navigation
   document.querySelectorAll(".nav-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       const target = tab.dataset.view;
       if (target === "journeys" && state.activeView === "journeys") {
         state.activeJourneyName = null;
+      }
+      if (target === "essentials" && state.activeView === "essentials") {
+        state.activeEssentialModule = null;
       }
       switchView(target);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5191,6 +5847,26 @@ function bindEvents() {
 
   // Global delegated card interactions (Feed, Journey Reader, Stashes, Story Deck)
   const handleCardSurfaceClick = (e) => {
+    const essModTrigger = e.target.closest("[data-open-essential-module]");
+    if (essModTrigger) {
+      state.activeEssentialModule = essModTrigger.dataset.openEssentialModule;
+      renderEssentialsView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const essMasterBtn = e.target.closest("[data-essential-master]");
+    if (essMasterBtn) {
+      toggleEssentialMastered(essMasterBtn.dataset.essentialMaster);
+      return;
+    }
+
+    const essListenBtn = e.target.closest("[data-essential-listen]");
+    if (essListenBtn) {
+      speakEssentialLesson(essListenBtn.dataset.essentialListen);
+      return;
+    }
+
     const storyBtn = e.target.closest("[data-open-story]");
     if (storyBtn) {
       openStoryDeck(storyBtn.dataset.openStory);

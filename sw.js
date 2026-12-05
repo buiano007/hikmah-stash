@@ -2,7 +2,7 @@
    Hikmah Stash — Offline-First Service Worker (App Shell + Studio Audio)
    ========================================================================== */
 
-const CACHE_NAME = "hikmah-stash-v15";
+const CACHE_NAME = "hikmah-stash-v16";
 const AUDIO_CACHE_NAME = "hikmah-stash-audio-v2";
 const SHELL_ASSETS = [
   "./",
@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   "./styles.css",
   "./app.js",
   "./cards.json",
+  "./essentials.json",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
